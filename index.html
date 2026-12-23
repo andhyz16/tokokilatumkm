@@ -26,7 +26,7 @@
           <i data-lucide="zap" class="w-6 h-6"></i>
         </div>
         <div>
-          <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-emerald-700 to-green-600 bg-clip-text text-transparent">TokoKilat</span>
+          <span id="topBrandTitle" class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-emerald-700 to-green-600 bg-clip-text text-transparent">Toko Humaira</span>
         </div>
       </div>
 
@@ -44,7 +44,7 @@
     <!-- ============================================== -->
     <!-- VIEW 1: GENERATOR WIZARD (FORM 10 DETIK)       -->
     <!-- ============================================== -->
-    <div id="generatorView" class="max-w-2xl mx-auto">
+    <div id="generatorView" class="hidden max-w-2xl mx-auto">
       <div class="text-center mb-8">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-3">
           <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i> Generator Toko Online Kilat Berbasis WhatsApp
@@ -268,7 +268,7 @@
             <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 text-sky-400"></i> Pengaturan</span>
             <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
           </button>
-          <button onclick="openRenewLicenseModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs md:text-sm rounded-xl border border-slate-700 flex items-center justify-between transition-all">
+          <button id="btnRenewMenu" onclick="openRenewLicenseModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs md:text-sm rounded-xl border border-slate-700 flex items-center justify-between transition-all">
             <span class="flex items-center gap-2.5"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> Pilih Paket & Perpanjang Aktif</span>
             <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
           </button>
@@ -416,7 +416,7 @@
 
         <!-- FOOTER STORE -->
         <div class="border-t border-slate-100 p-6 text-center bg-slate-50 text-slate-400 text-xs">
-          <div>Dibuat otomatis oleh <span class="font-bold text-emerald-700">TokoKilat</span> • Katalog Toko Online Instan</div>
+          <div id="storeFooterText">Katalog Resmi • Belanja Mudah & Aman via WhatsApp</div>
         </div>
 
       </div>
@@ -1407,6 +1407,10 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
+    // MODE MANDIRI: Jika true, halaman utama langsung membuka katalog toko utama tanpa form pendaftaran umum
+    const STANDALONE_PRIVATE_MODE = true;
+    const STANDALONE_DEFAULT_SLUG = 'toko-humaira';
+
     // State
     let currentStore = null;
     let cart = {};
@@ -1436,10 +1440,25 @@
     function updateSuperAdminButtons() {
       const btnPanel = document.getElementById('btnSuperAdminPanel');
       const btnLogin = document.getElementById('btnLoginStore');
+      const btnRenew = document.getElementById('btnRenewMenu');
       if (isSuperAdmin) {
         if (btnPanel) btnPanel.classList.remove('hidden');
       } else {
         if (btnPanel) btnPanel.classList.add('hidden');
+      }
+      if (STANDALONE_PRIVATE_MODE && btnRenew) {
+        btnRenew.classList.add('hidden');
+      }
+      if (STANDALONE_PRIVATE_MODE) {
+        if (btnLogin) {
+          if (isOwner) {
+            btnLogin.classList.add('hidden');
+          } else {
+            btnLogin.classList.remove('hidden');
+            btnLogin.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i> Login Admin`;
+          }
+        }
+        return;
       }
       // Jika sedang berada di dalam Katalog Toko (baik sebagai Pembeli maupun Pemilik Toko), sembunyikan tombol Masuk Toko di atas
       if (isOwner || currentStore) {
@@ -1495,6 +1514,23 @@
       updateSuperAdminButtons();
       closeOwnerMenuDropdown();
       closeMasterAdminGenerator();
+
+      if (STANDALONE_PRIVATE_MODE) {
+        // Mode Mandiri: Tetap tampilkan katalog toko utama sebagai pengunjung biasa (tanpa membuka form generator)
+        const targetSlug = STANDALONE_DEFAULT_SLUG;
+        const savedMain = (() => {
+          try { return JSON.parse(localStorage.getItem('tokokilat_store_' + targetSlug)); } catch (e) { return null; }
+        })();
+        currentStore = savedMain || builtInStores[targetSlug];
+        cleanBrowserAddressBar();
+        document.getElementById('generatorView').classList.add('hidden');
+        renderStore();
+        document.getElementById('storeView').classList.remove('hidden');
+        lucide.createIcons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       try { window.history.replaceState({}, document.title, isCleanPathSupported() ? '/' : window.location.pathname); } catch (e) {}
 
       document.getElementById('storeView').classList.add('hidden');
@@ -1759,8 +1795,24 @@
       }
     }
 
-    // Data bawaan untuk toko JBGold & JBAntam (Milik Owner sendiri -> Aktif Selamanya)
+    // Data bawaan untuk toko milik Owner sendiri -> Aktif Selamanya
     const builtInStores = {
+      'toko-humaira': {
+        name: 'Toko Humaira',
+        phone: '6282299777924',
+        location: 'Makassar',
+        pin: '@Adiba05',
+        exp: '20991231',
+        sig: generateLicenseSignature('6282299777924', '20991231'),
+        payments: ['QRIS', 'Transfer Bank', 'Tunai / COD'],
+        nicheKey: 'fashion',
+        nicheInfo: {
+          theme: { bannerGrad: 'from-emerald-800 to-teal-900', avatar: '🛍️' }
+        },
+        products: [
+          { id: 'prod_1', name: 'Produk Unggulan Toko Humaira', price: 55000, image: '', desc: 'Produk pilihan berkualitas tinggi dari Toko Humaira, siap pesan langsung via WhatsApp.' }
+        ]
+      },
       'jbgold': {
         name: 'JBGold',
         phone: '6282299777924',
@@ -2167,6 +2219,14 @@
       }
 
       document.title = `${currentStore.name} - Katalog Resmi Order WA`;
+      const topBrandEl = document.getElementById('topBrandTitle');
+      if (topBrandEl) topBrandEl.innerText = STANDALONE_PRIVATE_MODE ? currentStore.name : 'TokoKilat';
+      const footerTextEl = document.getElementById('storeFooterText');
+      if (footerTextEl) {
+        footerTextEl.innerHTML = STANDALONE_PRIVATE_MODE
+          ? `© <span class="font-bold text-emerald-700">${currentStore.name}</span> • Katalog Resmi & Order Mudah via WhatsApp`
+          : `Dibuat otomatis oleh <span class="font-bold text-emerald-700">TokoKilat</span> • Katalog Toko Online Instan`;
+      }
       document.getElementById('displayStoreName').innerText = currentStore.name;
       document.getElementById('displayLocation').innerText = currentStore.location || 'Indonesia';
       const btnDirectWa = document.getElementById('btnDirectWa');
@@ -2903,18 +2963,28 @@
 
       // JALUR KHUSUS SUPER ADMIN: Masuk ke Toko Utama tanpa langsung memunculkan jendela Dashboard Super Admin
       if (cleanPhone === SUPER_ADMIN_PHONE && password === SUPER_ADMIN_PASSWORD) {
+        const targetSlug = STANDALONE_PRIVATE_MODE
+          ? (currentStore ? makeSlug(currentStore.name) : STANDALONE_DEFAULT_SLUG)
+          : 'jbgold';
+        let adminStore = (currentStore && makeSlug(currentStore.name) === targetSlug) ? currentStore : null;
+        if (!adminStore) {
+          adminStore = await loadFromFirebase(targetSlug);
+        }
+        if (!adminStore) {
+          adminStore = builtInStores[targetSlug] || builtInStores['jbgold'];
+        }
+
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
         closeLoginModal();
 
-        // Muat toko utama JBGold sebagai owner & Super Admin (Dashboard Super Admin baru muncul jika dipilih di menu ☰)
-        currentStore = builtInStores['jbgold'];
+        currentStore = adminStore;
         isOwner = true;
         isSuperAdmin = true;
         try {
           localStorage.setItem('tokokilat_superadmin', 'true');
-          localStorage.setItem('tokokilat_owner_jbgold', 'true');
-          localStorage.setItem('tokokilat_store_jbgold', JSON.stringify(currentStore));
+          localStorage.setItem('tokokilat_owner_' + targetSlug, 'true');
+          localStorage.setItem('tokokilat_store_' + targetSlug, JSON.stringify(currentStore));
           localStorage.setItem('tokokilat_active_store', JSON.stringify(currentStore));
         } catch (err) {}
         updateSuperAdminButtons();
@@ -4982,6 +5052,11 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
         }
       }
 
+      // MODE MANDIRI: Jika dibuka tanpa nama toko (misal langsung https://tokoku.andhyz.my.id/), otomatis arahkan ke toko-humaira
+      if (!tokoSlug && !encodedData && STANDALONE_PRIVATE_MODE) {
+        tokoSlug = STANDALONE_DEFAULT_SLUG;
+      }
+
       // 1. Jika dibuka dari link lama yang membawa parameter ?d=...
       if (encodedData) {
         try {
@@ -5110,6 +5185,9 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
           openStoreSettingsModal(true);
         }
       } else {
+        if (!STANDALONE_PRIVATE_MODE) {
+          document.getElementById('generatorView').classList.remove('hidden');
+        }
         lucide.createIcons();
       }
     });
