@@ -1495,7 +1495,7 @@
       updateSuperAdminButtons();
       closeOwnerMenuDropdown();
       closeMasterAdminGenerator();
-      try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+      try { window.history.replaceState({}, document.title, isCleanPathSupported() ? '/' : window.location.pathname); } catch (e) {}
 
       document.getElementById('storeView').classList.add('hidden');
       document.getElementById('floatingCartContainer').classList.add('hidden');
@@ -1849,20 +1849,32 @@
       }
     }
 
-    // Build Shareable URL: MURNI HANYA NAMA TOKO SAJA (Contoh: https://tokokilatumkm.netlify.app/?toko=jbgold)
+    function isCleanPathSupported() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname || '';
+      return (proto === 'http:' || proto === 'https:') && !host.endsWith('github.io');
+    }
+
+    // Build Shareable URL: MURNI HANYA NAMA TOKO SAJA (Contoh: https://tokoku.andhyz.my.id/toko-humaira)
     function buildFullShareUrl() {
-      if (!currentStore) return window.location.origin + window.location.pathname;
+      if (!currentStore) return isCleanPathSupported() ? (window.location.origin + '/') : (window.location.origin + window.location.pathname);
       const slug = makeSlug(currentStore.name);
+      if (isCleanPathSupported()) {
+        return `${window.location.origin}/${slug}`;
+      }
       const baseUrl = window.location.origin + window.location.pathname;
       return `${baseUrl}?toko=${slug}`;
     }
 
-    // Bersihkan address bar di browser pembeli agar yang terlihat HANYA ?toko=nama-toko
+    // Bersihkan address bar di browser pembeli agar yang terlihat HANYA /nama-toko
     function cleanBrowserAddressBar() {
       if (!currentStore) return;
       const slug = makeSlug(currentStore.name);
       try {
-        const cleanUrl = `${window.location.pathname}?toko=${slug}`;
+        const suffix = window.location.search.includes('reset=1') ? '?reset=1' : '';
+        const cleanUrl = isCleanPathSupported()
+          ? `/${slug}${suffix}`
+          : `${window.location.pathname}?toko=${slug}${suffix ? '&reset=1' : ''}`;
         window.history.replaceState({}, currentStore.name, cleanUrl);
       } catch (e) {}
     }
@@ -3505,7 +3517,7 @@ Mohon info rekening / cara pembayarannya ya Admin. Terima kasih!`;
         const productCount = (store.products || []).length;
         const orderCount = (store.orders || []).length;
         const viewCount = store.views || 0;
-        const storeUrl = `${window.location.origin}${window.location.pathname}?toko=${slug}`;
+        const storeUrl = isCleanPathSupported() ? `${window.location.origin}/${slug}` : `${window.location.origin}${window.location.pathname}?toko=${slug}`;
 
         const storeThumbHtml = (store.logo && store.logo.trim() !== '')
           ? `<img src="${store.logo}" class="w-full h-full object-cover">`
@@ -3657,7 +3669,7 @@ Balas pesan ini jika ingin memperpanjang ya Kak. Terima kasih & semoga jualannya
       loadAllStoresForSuperAdmin();
 
       if (enableResetAndSendWa) {
-        const directResetUrl = `${window.location.origin}${window.location.pathname}?toko=${slug}&reset=1`;
+        const directResetUrl = isCleanPathSupported() ? `${window.location.origin}/${slug}?reset=1` : `${window.location.origin}${window.location.pathname}?toko=${slug}&reset=1`;
         const msg =
 `Halo Kak! Akses pengaturan untuk membuat *Password Baru* pada toko *${store.name}* sudah kami aktifkan 🙏
 
@@ -3795,7 +3807,7 @@ ${directResetUrl}
 
     function sendGeneratedLicenseToClientWa() {
       if (!lastGeneratedLicense.key) return;
-      const baseUrl = window.location.origin + window.location.pathname;
+      const baseUrl = isCleanPathSupported() ? (window.location.origin + '/') : (window.location.origin + window.location.pathname);
       const pkgLabel = lastGeneratedLicense.days === 365 ? 'Paket Eksklusif (12 Bulan)' : (lastGeneratedLicense.days === 180 ? 'Paket Premium (6 Bulan)' : 'Paket Standar (1 Bulan)');
       const msg = 
 `Halo Kak! Terima kasih sudah berlangganan *TokoKilat* 🙏
@@ -3916,7 +3928,7 @@ Terima kasih, ditunggu pesanannya ya! 🙏`;
     }
 
     function shareReferralToFriend() {
-      const baseUrl = window.location.origin + window.location.pathname;
+      const baseUrl = isCleanPathSupported() ? (window.location.origin + '/') : (window.location.origin + window.location.pathname);
       const myStoreName = currentStore?.name || 'Toko Saya';
       const refCode = document.getElementById('myReferralCodeDisplay')?.value || ('REF-' + makeSlug(myStoreName).toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 12));
       const text = 
@@ -4926,7 +4938,7 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
         isSuperAdmin = false;
         try {
           localStorage.removeItem('tokokilat_superadmin');
-          window.history.replaceState({}, document.title, window.location.pathname);
+          window.history.replaceState({}, document.title, isCleanPathSupported() ? '/' : window.location.pathname);
         } catch (e) {}
         updateSuperAdminButtons();
         document.getElementById('storeView').classList.add('hidden');
@@ -4953,6 +4965,14 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
       const encodedData = params.get('d');
       const isResetParam = params.get('reset') === '1';
       let tokoSlug = params.get('toko');
+
+      // Dukung URL bersih langsung di belakang domain (contoh: https://tokoku.andhyz.my.id/toko-Humaira)
+      if (!tokoSlug && isCleanPathSupported() && window.location.pathname && window.location.pathname !== '/') {
+        const rawPath = decodeURIComponent(window.location.pathname).replace(/^\/+|\/+$/g, '');
+        if (rawPath && !rawPath.includes('/') && !/\.[a-z0-9]+$/i.test(rawPath)) {
+          tokoSlug = rawPath;
+        }
+      }
 
       // Dukung juga bila orang mengetik #jbgold di belakang URL
       if (!tokoSlug && window.location.hash && !window.location.hash.startsWith('#toko=')) {
