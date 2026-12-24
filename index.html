@@ -18,8 +18,8 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased flex flex-col">
 
-  <!-- TOP APP BAR -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+  <!-- TOP APP BAR (DISEMBUNYIKAN DI MODE MANDIRI AGAR BERSIH DARI TOMBOL LOGIN ADMIN) -->
+  <header id="topAppBar" class="hidden bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-2">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-green-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
@@ -167,9 +167,6 @@
                   <i id="eyeIconCreate1" data-lucide="eye" class="w-4 h-4"></i>
                 </button>
               </div>
-                  <i id="eyeIconCreate1" data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
               
               <!-- INDIKATOR SYARAT PASSWORD -->
               <div class="grid grid-cols-3 gap-1.5 mt-2 text-[11px] font-semibold text-slate-500" id="passwordCheckList">
@@ -204,7 +201,7 @@
       </div>
 
       <!-- TOMBOL RAHASIA ADMIN PUSAT (PEMBUAT KODE LISENSI SEWA BULANAN) -->
-      <div class="mt-6 text-center">
+      <div id="masterAdminSecretWrap" class="hidden mt-6 text-center">
         <button onclick="openMasterAdminGenerator()" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-200/50 transition-all">
           <i data-lucide="key" class="w-3.5 h-3.5"></i> Admin Pusat: Buat Kode Lisensi Sewa
         </button>
@@ -271,6 +268,10 @@
           <button id="btnRenewMenu" onclick="openRenewLicenseModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs md:text-sm rounded-xl border border-slate-700 flex items-center justify-between transition-all">
             <span class="flex items-center gap-2.5"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> Pilih Paket & Perpanjang Aktif</span>
             <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <button onclick="manualSyncCatalogToCloud(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-bold text-xs md:text-sm rounded-xl border border-indigo-400/30 flex items-center justify-between transition-all">
+            <span class="flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-300"></i> Sinkronkan Produk ke Pembeli</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-300"></i>
           </button>
           <button onclick="openShareModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs md:text-sm rounded-xl shadow flex items-center justify-between transition-all">
             <span class="flex items-center gap-2.5"><i data-lucide="share-2" class="w-4 h-4"></i> Bagikan Link, QR & Promosi</span>
@@ -344,7 +345,7 @@
         <div id="storeBanner" class="relative bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-6 md:p-8 transition-colors duration-500">
           <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div id="storeAvatar" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-3xl font-extrabold shadow-lg overflow-hidden flex-shrink-0">
+              <div id="storeAvatar" onclick="handleSecretAvatarTap()" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-3xl font-extrabold shadow-lg overflow-hidden flex-shrink-0 select-none">
                 🏪
               </div>
               <div>
@@ -1437,7 +1438,24 @@
     }
     window.alert = function(msg) { showToast(msg); };
 
+    // Ketuk 5x cepat pada logo/ikon toko di banner untuk membuka Login Admin secara rahasia
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    function handleSecretAvatarTap() {
+      if (isOwner) return;
+      secretTapCount++;
+      if (secretTapTimer) clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openLoginModal();
+        return;
+      }
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+    }
+
     function updateSuperAdminButtons() {
+      const topBar = document.getElementById('topAppBar');
+      const secretWrap = document.getElementById('masterAdminSecretWrap');
       const btnPanel = document.getElementById('btnSuperAdminPanel');
       const btnLogin = document.getElementById('btnLoginStore');
       const btnRenew = document.getElementById('btnRenewMenu');
@@ -1446,20 +1464,15 @@
       } else {
         if (btnPanel) btnPanel.classList.add('hidden');
       }
-      if (STANDALONE_PRIVATE_MODE && btnRenew) {
-        btnRenew.classList.add('hidden');
-      }
       if (STANDALONE_PRIVATE_MODE) {
-        if (btnLogin) {
-          if (isOwner) {
-            btnLogin.classList.add('hidden');
-          } else {
-            btnLogin.classList.remove('hidden');
-            btnLogin.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i> Login Admin`;
-          }
-        }
+        if (topBar) topBar.classList.add('hidden');
+        if (secretWrap) secretWrap.classList.add('hidden');
+        if (btnLogin) btnLogin.classList.add('hidden');
+        if (btnRenew) btnRenew.classList.add('hidden');
         return;
       }
+      if (topBar) topBar.classList.remove('hidden');
+      if (secretWrap) secretWrap.classList.remove('hidden');
       // Jika sedang berada di dalam Katalog Toko (baik sebagai Pembeli maupun Pemilik Toko), sembunyikan tombol Masuk Toko di atas
       if (isOwner || currentStore) {
         if (btnLogin) btnLogin.classList.add('hidden');
@@ -1857,7 +1870,7 @@
     const FIREBASE_DB_URL = 'https://tokokilatumkm-default-rtdb.asia-southeast1.firebasedatabase.app';
 
     // Simpan data toko langsung ke Google Firebase (Cloud Realtime)
-    async function saveToFirebase(slug, storeData) {
+    async function saveToFirebase(slug, storeData, notifyOnFail = false) {
       if (!slug || !storeData) return false;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/stores/${encodeURIComponent(slug)}.json`, {
@@ -1865,10 +1878,29 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(storeData)
         });
+        if (!res.ok && (isOwner || notifyOnFail)) {
+          if (res.status === 401 || res.status === 403) {
+            showToast('⚠️ Database Cloud Firebase terkunci (Rules Expired 30 hari)! Buka Firebase > Realtime Database > Rules agar produk terlihat oleh pembeli.');
+          } else {
+            showToast('⚠️ Gagal menyinkronkan ke server katalog pembeli (HTTP ' + res.status + ').');
+          }
+        }
         return res.ok;
       } catch (err) {
         console.warn('Firebase save warning:', err);
+        if (notifyOnFail) showToast('⚠️ Gagal terhubung ke server Cloud Firebase.');
         return false;
+      }
+    }
+
+    async function manualSyncCatalogToCloud() {
+      if (!currentStore) return;
+      const slug = STANDALONE_PRIVATE_MODE ? STANDALONE_DEFAULT_SLUG : makeSlug(currentStore.name);
+      currentStore.updatedAt = Date.now();
+      const ok = await saveToFirebase(slug, currentStore, true);
+      if (ok) {
+        const count = (currentStore.products || []).length;
+        showToast(`✅ Berhasil disinkronkan! Pembeli sekarang melihat ${count} produk terbaru di /${slug}`);
       }
     }
 
@@ -1934,14 +1966,18 @@
     // Simpan ke LocalStorage perangkat & Google Firebase Realtime Database
     function persistStoreData() {
       if (!currentStore) return;
-      const slug = makeSlug(currentStore.name);
+      currentStore.updatedAt = Date.now();
+      const slug = STANDALONE_PRIVATE_MODE ? STANDALONE_DEFAULT_SLUG : makeSlug(currentStore.name);
+      const nameSlug = makeSlug(currentStore.name);
       try {
         localStorage.setItem('tokokilat_active_store', JSON.stringify(currentStore));
         localStorage.setItem('tokokilat_store_' + slug, JSON.stringify(currentStore));
+        if (nameSlug !== slug) localStorage.setItem('tokokilat_store_' + nameSlug, JSON.stringify(currentStore));
         localStorage.setItem('tokokilat_owner_' + slug, 'true');
       } catch (e) {}
       cleanBrowserAddressBar();
       saveToFirebase(slug, currentStore);
+      if (nameSlug !== slug) saveToFirebase(nameSlug, currentStore);
     }
 
     // Validasi Password Toko: Min 8 Karakter, ada Huruf Besar, Huruf Kecil, dan Angka
@@ -5034,13 +5070,19 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
       }
       const encodedData = params.get('d');
       const isResetParam = params.get('reset') === '1';
+      let isAdminLoginUrl = params.get('admin') === '1' || params.get('login') === '1';
       let tokoSlug = params.get('toko');
 
-      // Dukung URL bersih langsung di belakang domain (contoh: https://tokoku.andhyz.my.id/toko-Humaira)
+      // Dukung URL bersih langsung di belakang domain (contoh: https://tokoku.andhyz.my.id/toko-Humaira atau /admin)
       if (!tokoSlug && isCleanPathSupported() && window.location.pathname && window.location.pathname !== '/') {
         const rawPath = decodeURIComponent(window.location.pathname).replace(/^\/+|\/+$/g, '');
         if (rawPath && !rawPath.includes('/') && !/\.[a-z0-9]+$/i.test(rawPath)) {
-          tokoSlug = rawPath;
+          if (rawPath.toLowerCase() === 'admin' || rawPath.toLowerCase() === 'login') {
+            isAdminLoginUrl = true;
+            tokoSlug = STANDALONE_DEFAULT_SLUG;
+          } else {
+            tokoSlug = rawPath;
+          }
         }
       }
 
@@ -5100,17 +5142,28 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
 
         // Tarik data toko terbaru dari Google Firebase Realtime Database
         const firebaseStore = await loadFromFirebase(cleanSlug);
-        if (firebaseStore && firebaseStore.name) {
+        let localSavedStore = null;
+        try {
+          const rawLocal = localStorage.getItem('tokokilat_store_' + cleanSlug) || (isOwnerDevice ? localStorage.getItem('tokokilat_active_store') : null);
+          if (rawLocal) localSavedStore = JSON.parse(rawLocal);
+        } catch (e) {}
+
+        // Jika perangkat ini adalah pemilik toko dan data lokal memiliki produk lebih baru / belum tersinkron ke cloud, utamakan data lokal lalu sinkronkan!
+        const localIsNewer = isOwnerDevice && localSavedStore && localSavedStore.products &&
+          (!firebaseStore || (localSavedStore.updatedAt || 0) > (firebaseStore.updatedAt || 0) ||
+           (firebaseStore.products?.length === 1 && firebaseStore.products[0]?.name === 'Produk Unggulan Toko Humaira' && localSavedStore.products.length > 0));
+
+        if (localIsNewer) {
+          currentStore = localSavedStore;
+          saveToFirebase(cleanSlug, currentStore);
+        } else if (firebaseStore && firebaseStore.name) {
           currentStore = firebaseStore;
           try { localStorage.setItem('tokokilat_store_' + cleanSlug, JSON.stringify(currentStore)); } catch (e) {}
         }
 
         // C. Fallback ke LocalStorage jika offline
-        if (!currentStore) {
-          try {
-            const savedBySlug = localStorage.getItem('tokokilat_store_' + cleanSlug);
-            if (savedBySlug) currentStore = JSON.parse(savedBySlug);
-          } catch (e) {}
+        if (!currentStore && localSavedStore) {
+          currentStore = localSavedStore;
         }
 
         // D. Fallback ke Toko Bawaan (jbgold & jbantam)
@@ -5183,6 +5236,8 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
         lucide.createIcons();
         if (isResetParam && currentStore.resetMode === true) {
           openStoreSettingsModal(true);
+        } else if (isAdminLoginUrl && !isOwner) {
+          openLoginModal();
         }
       } else {
         if (!STANDALONE_PRIVATE_MODE) {
