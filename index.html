@@ -921,49 +921,46 @@
           </div>
         </div>
 
-        <!-- WILAYAH LAYANAN, PEMBATASAN KABUPATEN, TITIK KOORDINAT TOKO & ATURAN ONGKIR -->
+        <!-- WILAYAH TOKO, KOORDINAT & ONGKIR RADIUS -->
         <div class="p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-2xl space-y-3">
           <div class="flex items-center justify-between">
-            <div class="text-xs font-extrabold text-emerald-950">📍 Wilayah Toko, Titik Koordinat &amp; Aturan Jarak Ongkir:</div>
+            <div class="text-xs font-extrabold text-emerald-950">📍 Wilayah, Peta Toko &amp; Ongkir</div>
             <span class="text-[10px] font-bold bg-white text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Peta &amp; Kurir</span>
           </div>
 
-          <!-- Pilihan Provinsi & Kabupaten/Kota Toko + Opsi Kunci Kabupaten -->
+          <!-- 1. Wilayah Toko & Kunci Kabupaten -->
           <div class="p-2.5 bg-white border border-emerald-200/80 rounded-xl space-y-2">
-            <div class="text-[11px] font-bold text-slate-800">1. Wilayah Domisili Toko &amp; Pembatasan Area Pesanan:</div>
+            <div class="text-[11px] font-bold text-slate-800">1. Wilayah Toko</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Provinsi Toko:</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Provinsi</label>
                 <select id="settingsStoreProvSelect" onchange="handleSettingsStoreProvChange()"
                   class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="">-- Pilih Provinsi --</option>
+                  <option value="">Pilih Provinsi</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kabupaten / Kota Toko:</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kabupaten / Kota</label>
                 <select id="settingsStoreRegSelect" onchange="handleSettingsStoreRegChange()"
                   class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="">-- Pilih Kabupaten/Kota --</option>
+                  <option value="">Pilih Kabupaten/Kota</option>
                 </select>
               </div>
             </div>
 
-            <label class="flex items-start gap-2 pt-1 cursor-pointer">
-              <input type="checkbox" id="settingsRestrictRegency" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
-              <span class="text-[11px] text-slate-700 leading-snug">
-                <b>🔒 Batasi pesanan hanya dalam Kabupaten/Kota toko saya</b> <span class="text-slate-400">(Opsional)</span><br>
-                <span class="text-[10px] text-slate-500">Contoh: Jika toko di Kabupaten Mamuju, pelanggan di luar Kabupaten Mamuju otomatis tidak bisa memesan.</span>
-              </span>
+            <label class="flex items-center gap-2 pt-0.5 cursor-pointer">
+              <input type="checkbox" id="settingsRestrictRegency" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="text-[11px] font-semibold text-slate-700">🔒 Kunci pesanan hanya di Kabupaten/Kota toko</span>
             </label>
           </div>
 
-          <!-- Peta Titik Koordinat Toko -->
+          <!-- 2. Peta Titik Koordinat Toko -->
           <div class="p-2.5 bg-white border border-emerald-200/80 rounded-xl space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-bold text-slate-800">2. Titik Koordinat Toko (Acuan Hitung Jarak Km):</span>
+              <span class="text-[11px] font-bold text-slate-800">2. Titik Koordinat Toko</span>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="useGpsForStoreSettings()" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
-                  📍 Ambil GPS Saya
+                <button type="button" onclick="useGpsForStoreSettings()" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-sm">
+                  📍 GPS Saya
                 </button>
                 <button type="button" onclick="geocodeStoreSettingsRegion()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[10px] font-bold">
                   🎯 Cari Wilayah
@@ -972,75 +969,91 @@
             </div>
 
             <div id="settingsStoreMap" class="w-full h-44 rounded-xl border border-slate-200 overflow-hidden bg-slate-100"></div>
-            <p class="text-[10px] text-slate-500 leading-tight">💡 Klik pada peta atau geser ikon <b>🏪</b> tepat ke titik rumah/toko Anda.</p>
-
             <div class="flex items-center gap-1.5">
-              <input type="text" id="settingsStoreCoordsInput" oninput="handleManualStoreCoordsInput(this.value)" placeholder="Contoh: -2.677810, 118.887230 (Latitude, Longitude)"
+              <input type="text" id="settingsStoreCoordsInput" oninput="handleManualStoreCoordsInput(this.value)" placeholder="Latitude, Longitude (cth: -2.677810, 118.887230)"
                 class="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-mono font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <button type="button" onclick="clearStoreSettingsCoords()" title="Kosongkan titik koordinat" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold whitespace-nowrap">
-                Reset Titik
+              <button type="button" onclick="clearStoreSettingsCoords()" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[10px] font-bold whitespace-nowrap">
+                Reset
               </button>
             </div>
           </div>
 
-          <!-- Aturan Gratis Ongkir, Batas Jarak Km & Jadwal Kloter -->
-          <div class="space-y-2.5 pt-0.5">
-            <div class="text-[11px] font-bold text-emerald-950">3. Aturan Gratis Ongkir, Batas Jarak &amp; Jadwal Kloter:</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🚚 Min. Belanja Gratis Antar (Rp):</label>
-                <input type="text" inputmode="numeric" id="settingsFreeOngkirMin" oninput="formatPriceInput(this)" placeholder="Contoh: 75.000"
-                  class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">📏 Maks. Jarak Gratis Ongkir (Km):</label>
-                <input type="number" min="0" step="0.5" id="settingsFreeOngkirMaxKm" placeholder="Contoh: 5 (0 = Tanpa Batas)"
-                  class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-emerald-800">
+          <!-- 3. Aturan Ongkir 2 Zona Radius -->
+          <div class="p-2.5 bg-white border border-emerald-200/80 rounded-xl space-y-2.5">
+            <div class="text-[11px] font-bold text-slate-800">3. Tarif Ongkir &amp; Radius Gratis Ongkir</div>
+
+            <!-- Zona 1 -->
+            <div class="p-2 bg-emerald-50/70 border border-emerald-200/80 rounded-xl space-y-1.5">
+              <div class="text-[10px] font-extrabold text-emerald-900 uppercase">Zona 1 — Dekat</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Maks (Km)</label>
+                  <input type="number" min="0.5" step="0.5" id="settingsZone1MaxKm" placeholder="8"
+                    class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-extrabold text-emerald-800">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Gratis Min (Rp)</label>
+                  <input type="text" inputmode="numeric" id="settingsZone1FreeMin" oninput="formatPriceInput(this)" placeholder="50.000"
+                    class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Ongkir (Rp)</label>
+                  <input type="text" inputmode="numeric" id="settingsZone1Fee" oninput="formatPriceInput(this)" placeholder="5.000"
+                    class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800">
+                </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🛵 Ongkir Dasar Lokal (Rp):</label>
-                <input type="text" inputmode="numeric" id="settingsLocalDeliveryFee" oninput="formatPriceInput(this)" placeholder="Contoh: 5.000"
-                  class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">➕ Tarif Ekstra / Km (Rp):</label>
-                <input type="text" inputmode="numeric" id="settingsExtraFeePerKm" oninput="formatPriceInput(this)" placeholder="0 = Flat"
-                  class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🚫 Maks. Jarak Antar (Km):</label>
-                <input type="number" min="0" step="0.5" id="settingsMaxDeliveryKm" placeholder="0 = Bebas"
-                  class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-rose-700">
+            <!-- Zona 2 -->
+            <div class="p-2 bg-amber-50/70 border border-amber-200/80 rounded-xl space-y-1.5">
+              <div class="text-[10px] font-extrabold text-amber-900 uppercase">Zona 2 — Menengah (Batas Maks Antar)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Maks (Km)</label>
+                  <input type="number" min="0.5" step="0.5" id="settingsZone2MaxKm" placeholder="10"
+                    class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-extrabold text-amber-800">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Gratis Min (Rp)</label>
+                  <input type="text" inputmode="numeric" id="settingsZone2FreeMin" oninput="formatPriceInput(this)" placeholder="100.000"
+                    class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Ongkir (Rp)</label>
+                  <input type="text" inputmode="numeric" id="settingsZone2Fee" oninput="formatPriceInput(this)" placeholder="10.000"
+                    class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800">
+                </div>
               </div>
             </div>
+
             <p class="text-[10px] text-slate-500 leading-tight">
-              💡 <b>Cara Kerja:</b> Jika belanja ≥ Min. Gratis Antar <b>dan</b> jarak ≤ Maks. Jarak Gratis Ongkir, maka ongkir <b>Rp 0</b>. Jika lewat batas jarak gratis ongkir, dikenakan Ongkir Dasar + (Kelebihan Km × Tarif Ekstra/Km).
+              🚫 Jarak di atas batas <b>Zona 2</b> otomatis tidak bisa diantar (hanya bisa Ambil di Toko).
             </p>
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-emerald-200/60">
+          <!-- 4. Jam Pengantaran & Kupon -->
+          <div class="space-y-2 pt-0.5">
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🌅 Jam Antar Kloter Pagi:</label>
-                <input type="text" id="settingsMorningSlot" placeholder="08.00 - 11.00 WITA"
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">⏰ Jam Antar 1</label>
+                <input type="text" id="settingsMorningSlot" placeholder="08.00 - 11.00"
                   class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🌇 Jam Antar Kloter Sore:</label>
-                <input type="text" id="settingsAfternoonSlot" placeholder="16.00 - 18.00 WITA"
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">⏰ Jam Antar 2</label>
+                <input type="text" id="settingsAfternoonSlot" placeholder="16.00 - 18.00"
                   class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-emerald-200/60">
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🎟️ Kode Kupon (Opsional):</label>
-                <input type="text" id="settingsPromoCode" placeholder="Contoh: HEMAT10"
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🎟️ Kode Kupon</label>
+                <input type="text" id="settingsPromoCode" placeholder="Opsional (HEMAT10)"
                   class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-black uppercase text-emerald-900">
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Potongan Kupon (Rp):</label>
-                <input type="text" inputmode="numeric" id="settingsPromoAmount" oninput="formatPriceInput(this)" placeholder="Contoh: 5.000"
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Potongan (Rp)</label>
+                <input type="text" inputmode="numeric" id="settingsPromoAmount" oninput="formatPriceInput(this)" placeholder="5.000"
                   class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-emerald-800">
               </div>
             </div>
@@ -1472,14 +1485,14 @@
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
       
       <!-- MODAL HEADER -->
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60 shrink-0">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-emerald-50/60 shrink-0">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">Rincian Pesanan &amp; Alamat Antar</h3>
-            <p class="text-[11px] text-slate-500">Alamat Anda tersimpan otomatis untuk pesanan berikutnya</p>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">Checkout</h3>
+            <p class="text-[11px] text-slate-500">Alamat tersimpan otomatis</p>
           </div>
         </div>
         <button onclick="closeCartModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
@@ -1488,68 +1501,62 @@
       </div>
 
       <!-- MODAL SCROLLABLE BODY: ITEMS + DELIVERY + SAVED ADDRESS + MAP -->
-      <div class="p-4 overflow-y-auto flex-1 space-y-3.5 bg-slate-50/60">
+      <div class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50/60">
         <!-- DAFTAR BARANG DI KERANJANG -->
         <div class="space-y-2" id="cartItemsList"></div>
 
-        <!-- BAR PROGRESS GRATIS ANTAR SEMBAKO -->
-        <div id="freeOngkirProgressBox" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950 space-y-1.5">
+        <!-- BAR PROGRESS GRATIS ONGKIR -->
+        <div id="freeOngkirProgressBox" class="hidden p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950 space-y-1.5">
           <div class="flex items-center gap-2">
             <i data-lucide="truck" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
-            <span id="freeOngkirText" class="leading-snug">Tambah belanja lagi untuk Gratis Antar!</span>
+            <span id="freeOngkirText" class="leading-snug">Gratis Ongkir</span>
           </div>
-          <div class="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
+          <div class="w-full h-1.5 bg-emerald-200/70 rounded-full overflow-hidden">
             <div id="freeOngkirBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width:0%"></div>
           </div>
         </div>
 
-        <!-- INPUT KUPON PROMO TOKO (TAMPIL JIKA TOKO PUNYA KUPON) -->
+        <!-- INPUT KUPON PROMO TOKO -->
         <div id="cartPromoBox" class="hidden space-y-1">
           <div class="flex gap-2">
-            <input type="text" id="cartPromoInput" placeholder="Masukkan Kode Promo / Kupon"
+            <input type="text" id="cartPromoInput" placeholder="Kode Voucher"
               class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <button type="button" onclick="applyCartPromoCode()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">
-              Pakai Kupon
+              Pakai
             </button>
           </div>
           <div id="cartPromoStatusMsg" class="hidden"></div>
         </div>
 
-        <!-- PILIHAN JADWAL PENGANTARAN KLOTER SEMBAKO / AMBIL DI RUMAH -->
+        <!-- JADWAL PENGANTARAN (LANGSUNG JAM SAJA, SINGKAT ALA MARKETPLACE) -->
         <div class="p-3 bg-white border border-slate-200 rounded-2xl space-y-2">
-          <label class="block text-xs font-extrabold text-slate-800">🛵 Pilih Jadwal Pengantaran / Pengambilan:</label>
-          <div class="grid grid-cols-1 gap-1.5">
-            <label class="flex items-center justify-between p-2.5 bg-slate-50/70 border border-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
-              <span class="flex items-center gap-2">
-                <input type="radio" name="deliveryMethod" id="radioDeliveryMorning" value="Antar Kloter Pagi (08.00 - 11.00)" onchange="handleDeliveryMethodChange()" checked class="text-emerald-600">
-                <span id="labelDeliveryMorning">🌅 Antar Kloter Pagi (08.00 - 11.00)</span>
-              </span>
-              <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">Diantar</span>
+          <label class="block text-xs font-extrabold text-slate-800">Jadwal Pengiriman</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <label class="flex flex-col items-center justify-center p-2 bg-slate-50 border border-slate-200 hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-center cursor-pointer transition-all">
+              <input type="radio" name="deliveryMethod" id="radioDeliveryMorning" value="08.00 - 11.00" onchange="handleDeliveryMethodChange()" checked class="sr-only">
+              <span id="labelDeliveryMorning" class="text-xs font-extrabold text-slate-900">08.00 - 11.00</span>
+              <span class="text-[10px] font-semibold text-emerald-700">Diantar</span>
             </label>
-            <label class="flex items-center justify-between p-2.5 bg-slate-50/70 border border-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
-              <span class="flex items-center gap-2">
-                <input type="radio" name="deliveryMethod" id="radioDeliveryAfternoon" value="Antar Kloter Sore (16.00 - 18.00)" onchange="handleDeliveryMethodChange()" class="text-emerald-600">
-                <span id="labelDeliveryAfternoon">🌇 Antar Kloter Sore (16.00 - 18.00)</span>
-              </span>
-              <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-full">Diantar</span>
+            <label class="flex flex-col items-center justify-center p-2 bg-slate-50 border border-slate-200 hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-center cursor-pointer transition-all">
+              <input type="radio" name="deliveryMethod" id="radioDeliveryAfternoon" value="16.00 - 18.00" onchange="handleDeliveryMethodChange()" class="sr-only">
+              <span id="labelDeliveryAfternoon" class="text-xs font-extrabold text-slate-900">16.00 - 18.00</span>
+              <span class="text-[10px] font-semibold text-emerald-700">Diantar</span>
             </label>
-            <label class="flex items-center justify-between p-2.5 bg-slate-50/70 border border-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
-              <span class="flex items-center gap-2">
-                <input type="radio" name="deliveryMethod" id="radioDeliveryPickup" value="Ambil Sendiri di Rumah" onchange="handleDeliveryMethodChange()" class="text-emerald-600">
-                <span>🏠 Ambil Sendiri di Toko / Rumah</span>
-              </span>
-              <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Bebas Ongkir</span>
+            <label class="flex flex-col items-center justify-center p-2 bg-slate-50 border border-slate-200 hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-center cursor-pointer transition-all">
+              <input type="radio" name="deliveryMethod" id="radioDeliveryPickup" value="Ambil di Toko" onchange="handleDeliveryMethodChange()" class="sr-only">
+              <span class="text-xs font-extrabold text-slate-900">Ambil di Toko</span>
+              <span class="text-[10px] font-bold text-emerald-700">Gratis</span>
             </label>
           </div>
         </div>
 
-        <!-- KARTU DATA PENERIMA, ALAMAT WILAYAH TERSIMPAN & PETA RUMAH PELANGGAN -->
+        <!-- ALAMAT PENGIRIMAN -->
         <div class="p-3.5 bg-white border border-slate-200 rounded-2xl space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-extrabold text-slate-800">📍 Data &amp; Alamat Pelanggan:</label>
+            <label class="block text-xs font-extrabold text-slate-800">Alamat Pengiriman</label>
             <div class="flex items-center gap-2">
               <span id="savedProfileIndicator" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                💾 Tersimpan di Browser
+                Tersimpan
               </span>
               <label id="dropshipToggleWrap" class="hidden inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 cursor-pointer">
                 <input type="checkbox" id="dropshipToggle" onchange="toggleDropshipFields()" class="rounded text-indigo-600">
@@ -1560,150 +1567,150 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Nama Penerima:</label>
-              <input type="text" id="customerName" oninput="saveBuyerProfileDraft()" placeholder="Nama Ibu / Bapak"
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Nama Penerima <span class="text-rose-500">*</span></label>
+              <input type="text" id="customerName" oninput="saveBuyerProfileDraft()" placeholder="Nama lengkap"
                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">No. WhatsApp Penerima:</label>
-              <input type="tel" id="customerPhone" oninput="saveBuyerProfileDraft()" placeholder="Contoh: 08123456789"
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">No. WhatsApp <span class="text-rose-500">*</span></label>
+              <input type="tel" id="customerPhone" required oninput="saveBuyerProfileDraft()" placeholder="08xxxxxxxxxx"
                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
           </div>
 
-          <!-- PILIHAN WILAYAH BERJENJANG: PROVINSI -> KABUPATEN -> KECAMATAN -> KELURAHAN -->
-          <div id="buyerRegionFieldsWrap" class="space-y-2 pt-1">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- PILIHAN WILAYAH: PROVINSI & KABUPATEN (TERKUNCI KE WILAYAH TOKO JIKA AKTIF) -> KECAMATAN -> KELURAHAN -->
+          <div id="buyerRegionFieldsWrap" class="space-y-2 pt-0.5">
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Provinsi:</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Provinsi</label>
                 <select id="buyerProvSelect" onchange="handleBuyerProvChange()"
-                  class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="">-- Pilih Provinsi --</option>
+                  class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 disabled:bg-slate-100 disabled:text-slate-700 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">Pilih Provinsi</option>
                 </select>
-                <input type="text" id="buyerProvManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Provinsi..."
+                <input type="text" id="buyerProvManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Provinsi"
                   class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kabupaten / Kota:</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kabupaten / Kota</label>
                 <select id="buyerRegSelect" onchange="handleBuyerRegChange()"
-                  class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="">-- Pilih Kabupaten/Kota --</option>
+                  class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 disabled:bg-slate-100 disabled:text-slate-700 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">Pilih Kab/Kota</option>
                 </select>
-                <input type="text" id="buyerRegManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kabupaten/Kota..."
+                <input type="text" id="buyerRegManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kab/Kota"
                   class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
             </div>
 
-            <div id="buyerSubRegionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div id="buyerSubRegionGrid" class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kecamatan:</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kecamatan <span class="text-rose-500">*</span></label>
                 <select id="buyerDistSelect" onchange="handleBuyerDistChange()"
                   class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="">-- Pilih Kecamatan --</option>
+                  <option value="">Pilih Kecamatan</option>
                 </select>
-                <input type="text" id="buyerDistManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kecamatan..."
+                <input type="text" id="buyerDistManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kecamatan"
                   class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kelurahan / Desa:</label>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kelurahan / Desa <span class="text-rose-500">*</span></label>
                 <select id="buyerVillSelect" onchange="handleBuyerVillChange()"
                   class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="">-- Pilih Kelurahan/Desa --</option>
+                  <option value="">Pilih Kelurahan</option>
                 </select>
-                <input type="text" id="buyerVillManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kelurahan/Desa..."
+                <input type="text" id="buyerVillManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kelurahan"
                   class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
             </div>
           </div>
 
-          <!-- PERINGATAN JIKA DI LUAR KABUPATEN ATAU MELEBIHI BATAS JARAK LAYANAN -->
-          <div id="buyerAreaBlockAlert" class="hidden p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-900 font-semibold leading-relaxed"></div>
+          <!-- PERINGATAN WILAYAH / JARAK -->
+          <div id="buyerAreaBlockAlert" class="hidden p-2.5 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-900 font-bold leading-snug"></div>
 
-          <!-- ALAMAT DETAIL & PATOKAN RUMAH -->
+          <!-- ALAMAT DETAIL & PATOKAN -->
           <div id="buyerStreetAddressWrap">
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Alamat Detail &amp; Patokan Rumah:</label>
-            <textarea id="customerAddress" rows="2" oninput="saveBuyerProfileDraft()" placeholder="Nama Jalan, RT/RW, Nomor Rumah, Warna Pagar / Dekat Masjid..."
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Detail Alamat &amp; Patokan <span class="text-rose-500">*</span></label>
+            <textarea id="customerAddress" rows="2" oninput="saveBuyerProfileDraft()" placeholder="Nama jalan, no. rumah, patokan"
               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
           </div>
 
-          <!-- PETA TITIK RUMAH PELANGGAN & HITUNGAN JARAK REAL-TIME -->
+          <!-- PIN LOKASI PETA -->
           <div id="buyerMapWrap" class="space-y-2 pt-1 border-t border-slate-100">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-extrabold text-slate-800">🗺️ Tandai Titik Rumah di Peta:</span>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-800">Pin Lokasi</span>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="useGpsForBuyerCheckout()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
-                  📍 GPS Rumah Saya
+                <button type="button" onclick="useGpsForBuyerCheckout()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold shadow-sm">
+                  📍 GPS Saya
                 </button>
                 <button type="button" onclick="geocodeBuyerSelectedRegion(true)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[10px] font-bold">
-                  🎯 Paskan Kelurahan
+                  🎯 Paskan
                 </button>
               </div>
             </div>
 
             <div id="buyerCheckoutMap" class="w-full h-44 rounded-xl border border-slate-200 overflow-hidden bg-slate-100"></div>
-            <div id="buyerDistanceInfoBar" class="p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 flex items-center justify-between gap-2">
-              <span>💡 Ketuk peta atau klik <b>GPS Rumah Saya</b> agar kurir tepat sampai di depan rumah.</span>
+            <div id="buyerDistanceInfoBar" class="p-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600">
+              Ketuk peta atau klik <b>GPS Saya</b> untuk tandai lokasi.
             </div>
           </div>
 
-          <!-- INFO LOKASI TOKO SAAT PILIH AMBIL SENDIRI -->
+          <!-- INFO AMBIL DI TOKO -->
           <div id="buyerPickupStoreMapNote" class="hidden p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center justify-between gap-2">
-            <span>🏪 Pesanan diambil langsung di lokasi toko kami.</span>
-            <a id="buyerPickupStoreMapsLink" href="#" target="_blank" class="hidden px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-bold whitespace-nowrap">🗺️ Buka Maps Toko</a>
+            <span>🏪 Ambil pesanan langsung di toko</span>
+            <a id="buyerPickupStoreMapsLink" href="#" target="_blank" class="hidden px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-bold whitespace-nowrap">Maps Toko ↗</a>
           </div>
 
           <!-- KOLOM KHUSUS DROPSHIPPER -->
           <div id="dropshipFieldsBox" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 bg-indigo-50/60 border border-indigo-200 rounded-xl">
-            <input type="text" id="dropshipSenderName" placeholder="Nama Pengirim (Toko Kamu)"
+            <input type="text" id="dropshipSenderName" placeholder="Nama Pengirim"
               class="w-full px-3 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-semibold">
             <input type="tel" id="dropshipSenderPhone" placeholder="No. HP Pengirim"
               class="w-full px-3 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-semibold">
           </div>
         </div>
 
-        <!-- PILIHAN CARA PEMBAYARAN: COD / QRIS & TRANSFER / TUNAI -->
+        <!-- METODE PEMBAYARAN -->
         <div class="p-3 bg-white border border-slate-200 rounded-2xl space-y-1.5">
-          <label class="block text-xs font-extrabold text-slate-800">💳 Metode Pembayaran:</label>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="flex items-center justify-center gap-1 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
-              <input type="radio" name="paymentMethod" value="COD (Bayar Saat Sembako Tiba)" checked class="text-emerald-600">
-              <span>📦 COD</span>
+          <label class="block text-xs font-extrabold text-slate-800">Pembayaran</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <label class="flex items-center justify-center gap-1 p-2 bg-slate-50 border border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
+              <input type="radio" name="paymentMethod" value="COD" checked class="sr-only">
+              <span>COD</span>
             </label>
-            <label class="flex items-center justify-center gap-1 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
-              <input type="radio" name="paymentMethod" value="QRIS / Transfer Bank" class="text-emerald-600">
-              <span>💳 Transfer</span>
+            <label class="flex items-center justify-center gap-1 p-2 bg-slate-50 border border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
+              <input type="radio" name="paymentMethod" value="Transfer Bank / QRIS" class="sr-only">
+              <span>Transfer</span>
             </label>
-            <label class="flex items-center justify-center gap-1 p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
-              <input type="radio" name="paymentMethod" value="Tunai / Cash" class="text-emerald-600">
-              <span>💵 Tunai</span>
+            <label class="flex items-center justify-center gap-1 p-2 bg-slate-50 border border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
+              <input type="radio" name="paymentMethod" value="Tunai" class="sr-only">
+              <span>Tunai</span>
             </label>
           </div>
         </div>
 
         <!-- PILIHAN ADMIN WA (TAMPIL JIKA ADA ADMIN 2) -->
         <div id="cartTargetAdminBox" class="hidden p-3 bg-white border border-slate-200 rounded-2xl">
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Kirim Pesanan ke CS / Admin:</label>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Admin Tujuan</label>
           <select id="cartTargetAdminSelect" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800"></select>
         </div>
       </div>
 
       <!-- STICKY CHECKOUT FOOTER -->
-      <div class="p-4 border-t border-slate-200 bg-white space-y-2.5 shrink-0">
+      <div class="p-4 border-t border-slate-200 bg-white space-y-2 shrink-0">
         <div class="space-y-1">
           <div id="cartWeightSummaryRow" class="hidden flex items-center justify-between text-xs text-slate-500">
-            <span>Estimasi Total Berat:</span>
+            <span>Berat</span>
             <b id="cartTotalWeightText">0 gr</b>
           </div>
           <div id="cartDiscountSummaryRow" class="hidden flex items-center justify-between text-xs text-rose-600 font-bold">
-            <span>Potongan Kupon Promo:</span>
+            <span>Voucher</span>
             <b id="cartDiscountText">-Rp 0</b>
           </div>
           <div id="cartDeliveryFeeRow" class="flex items-center justify-between text-xs text-slate-600">
-            <span id="cartDeliveryFeeLabel">Ongkos Antar:</span>
-            <b id="cartDeliveryFeeText" class="text-emerald-700">GRATIS</b>
+            <span id="cartDeliveryFeeLabel">Ongkir</span>
+            <b id="cartDeliveryFeeText" class="text-emerald-700">Gratis</b>
           </div>
           <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
-            <span class="text-sm font-bold text-slate-800">Total Bayar:</span>
+            <span class="text-sm font-bold text-slate-800">Total Bayar</span>
             <span id="cartModalTotalPrice" class="text-xl font-black text-emerald-700">Rp 0</span>
           </div>
         </div>
@@ -4276,32 +4283,58 @@
       return null;
     }
 
+    function getStoreDeliveryConfig(store = currentStore) {
+      const s = store || {};
+      const zone1MaxKm = (s.zone1MaxKm !== undefined && s.zone1MaxKm !== '') ? Math.max(0.5, parseFloat(s.zone1MaxKm) || 8) : 8;
+      const zone1FreeMin = (s.zone1FreeMin !== undefined && s.zone1FreeMin !== '') ? Math.max(0, parseInt(s.zone1FreeMin, 10) || 0) : 50000;
+      const zone1Fee = (s.zone1Fee !== undefined && s.zone1Fee !== '') ? Math.max(0, parseInt(s.zone1Fee, 10) || 0) : 5000;
+
+      const rawZ2Km = (s.zone2MaxKm !== undefined && s.zone2MaxKm !== '') ? Math.max(zone1MaxKm, parseFloat(s.zone2MaxKm) || 10) : Math.max(zone1MaxKm, 10);
+      const zone2FreeMin = (s.zone2FreeMin !== undefined && s.zone2FreeMin !== '') ? Math.max(0, parseInt(s.zone2FreeMin, 10) || 0) : 100000;
+      const zone2Fee = (s.zone2Fee !== undefined && s.zone2Fee !== '') ? Math.max(0, parseInt(s.zone2Fee, 10) || 0) : 10000;
+
+      return {
+        storeProvId: s.storeProvId || '76',
+        storeProvName: s.storeProvName || 'Sulawesi Barat',
+        storeRegId: s.storeRegId || '',
+        storeRegencyName: s.storeRegencyName || 'Kabupaten Mamuju',
+        restrictToRegency: s.restrictToRegency !== undefined ? !!s.restrictToRegency : true,
+        zone1MaxKm,
+        zone1FreeMin,
+        zone1Fee,
+        zone2MaxKm: rawZ2Km,
+        zone2FreeMin,
+        zone2Fee
+      };
+    }
+
     function getDefaultFallbackCenter() {
       if (currentStore && !isNaN(parseFloat(currentStore.storeLat)) && !isNaN(parseFloat(currentStore.storeLng))) {
         return { lat: parseFloat(currentStore.storeLat), lng: parseFloat(currentStore.storeLng), zoom: 14 };
       }
-      // Default Sulawesi (Makassar / Mamuju corridor)
-      const locStr = String(currentStore?.location || currentStore?.storeRegencyName || '').toLowerCase();
-      if (locStr.includes('mamuju')) return { lat: -2.6778, lng: 118.8872, zoom: 13 };
-      return { lat: -5.1477, lng: 119.4327, zoom: 13 };
+      const cfg = getStoreDeliveryConfig(currentStore);
+      const locStr = String(cfg.storeRegencyName || currentStore?.location || '').toLowerCase();
+      if (locStr.includes('makassar')) return { lat: -5.1477, lng: 119.4327, zoom: 13 };
+      return { lat: -2.6778, lng: 118.8872, zoom: 13 }; // Default Mamuju, Sulawesi Barat
     }
 
     // ---- PENGATURAN TOKO: WILAYAH & PETA KOORDINAT TOKO ----
     async function initStoreSettingsRegionAndMap() {
+      const cfg = getStoreDeliveryConfig(currentStore);
       const provSel = document.getElementById('settingsStoreProvSelect');
       const regSel = document.getElementById('settingsStoreRegSelect');
       if (provSel && regSel) {
         const provinces = await fetchWilayahData('provinces.json');
-        provSel.innerHTML = `<option value="">-- Pilih Provinsi Toko --</option>` +
+        provSel.innerHTML = `<option value="">Pilih Provinsi</option>` +
           provinces.map(p => `<option value="${p.id}" data-name="${escapeHtmlSafe(p.name)}">${escapeHtmlSafe(p.name)}</option>`).join('');
 
-        const savedProvId = currentStore.storeProvId ||
-          (provinces.find(p => p.name.toLowerCase() === String(currentStore.storeProvName || '').toLowerCase())?.id || '');
+        const savedProvId = (provinces.some(p => p.id === String(cfg.storeProvId)) ? String(cfg.storeProvId) : '') ||
+          (provinces.find(p => p.name.toLowerCase() === String(cfg.storeProvName || '').toLowerCase())?.id || '');
         if (savedProvId) {
           provSel.value = savedProvId;
-          await populateSettingsStoreRegencies(savedProvId, currentStore.storeRegId || '', currentStore.storeRegencyName || '');
+          await populateSettingsStoreRegencies(savedProvId, cfg.storeRegId || '', cfg.storeRegencyName || '');
         } else {
-          regSel.innerHTML = `<option value="">-- Pilih Kabupaten/Kota --</option>`;
+          regSel.innerHTML = `<option value="">Pilih Kabupaten/Kota</option>`;
         }
       }
 
@@ -4524,28 +4557,27 @@
       if (document.getElementById('settingsPromoAmount')) {
         document.getElementById('settingsPromoAmount').value = currentStore.promoAmount ? Number(currentStore.promoAmount).toLocaleString('id-ID') : '';
       }
-      if (document.getElementById('settingsFreeOngkirMin')) {
-        const foMin = currentStore.freeOngkirMin !== undefined ? currentStore.freeOngkirMin : 75000;
-        document.getElementById('settingsFreeOngkirMin').value = foMin ? Number(foMin).toLocaleString('id-ID') : '';
+      const delCfg = getStoreDeliveryConfig(currentStore);
+      if (document.getElementById('settingsZone1MaxKm')) {
+        document.getElementById('settingsZone1MaxKm').value = delCfg.zone1MaxKm;
       }
-      if (document.getElementById('settingsFreeOngkirMaxKm')) {
-        const maxFreeKm = parseFloat(currentStore.freeOngkirMaxKm) || 0;
-        document.getElementById('settingsFreeOngkirMaxKm').value = maxFreeKm > 0 ? maxFreeKm : '';
+      if (document.getElementById('settingsZone1FreeMin')) {
+        document.getElementById('settingsZone1FreeMin').value = delCfg.zone1FreeMin ? Number(delCfg.zone1FreeMin).toLocaleString('id-ID') : '';
       }
-      if (document.getElementById('settingsLocalDeliveryFee')) {
-        const locFee = currentStore.localDeliveryFee !== undefined ? currentStore.localDeliveryFee : 5000;
-        document.getElementById('settingsLocalDeliveryFee').value = locFee ? Number(locFee).toLocaleString('id-ID') : '';
+      if (document.getElementById('settingsZone1Fee')) {
+        document.getElementById('settingsZone1Fee').value = delCfg.zone1Fee ? Number(delCfg.zone1Fee).toLocaleString('id-ID') : '';
       }
-      if (document.getElementById('settingsExtraFeePerKm')) {
-        const exFee = parseInt(currentStore.extraFeePerKm, 10) || 0;
-        document.getElementById('settingsExtraFeePerKm').value = exFee > 0 ? Number(exFee).toLocaleString('id-ID') : '';
+      if (document.getElementById('settingsZone2MaxKm')) {
+        document.getElementById('settingsZone2MaxKm').value = delCfg.zone2MaxKm;
       }
-      if (document.getElementById('settingsMaxDeliveryKm')) {
-        const maxDelKm = parseFloat(currentStore.maxDeliveryKm) || 0;
-        document.getElementById('settingsMaxDeliveryKm').value = maxDelKm > 0 ? maxDelKm : '';
+      if (document.getElementById('settingsZone2FreeMin')) {
+        document.getElementById('settingsZone2FreeMin').value = delCfg.zone2FreeMin ? Number(delCfg.zone2FreeMin).toLocaleString('id-ID') : '';
+      }
+      if (document.getElementById('settingsZone2Fee')) {
+        document.getElementById('settingsZone2Fee').value = delCfg.zone2Fee ? Number(delCfg.zone2Fee).toLocaleString('id-ID') : '';
       }
       if (document.getElementById('settingsRestrictRegency')) {
-        document.getElementById('settingsRestrictRegency').checked = !!currentStore.restrictToRegency;
+        document.getElementById('settingsRestrictRegency').checked = delCfg.restrictToRegency;
       }
       if (document.getElementById('settingsMorningSlot')) {
         document.getElementById('settingsMorningSlot').value = currentStore.morningSlot || '08.00 - 11.00';
@@ -4802,14 +4834,25 @@
       currentStore.promoCode = (document.getElementById('settingsPromoCode')?.value || '').trim().toUpperCase();
       const rawPromoAmt = String(document.getElementById('settingsPromoAmount')?.value || '').replace(/\D/g, '');
       currentStore.promoAmount = parseInt(rawPromoAmt, 10) || 0;
-      const rawFreeOngkir = String(document.getElementById('settingsFreeOngkirMin')?.value || '').replace(/\D/g, '');
-      currentStore.freeOngkirMin = parseInt(rawFreeOngkir, 10) || 0;
-      currentStore.freeOngkirMaxKm = Math.max(0, parseFloat(document.getElementById('settingsFreeOngkirMaxKm')?.value) || 0);
-      const rawLocalFee = String(document.getElementById('settingsLocalDeliveryFee')?.value || '').replace(/\D/g, '');
-      currentStore.localDeliveryFee = parseInt(rawLocalFee, 10) || 0;
-      const rawExtraFee = String(document.getElementById('settingsExtraFeePerKm')?.value || '').replace(/\D/g, '');
-      currentStore.extraFeePerKm = parseInt(rawExtraFee, 10) || 0;
-      currentStore.maxDeliveryKm = Math.max(0, parseFloat(document.getElementById('settingsMaxDeliveryKm')?.value) || 0);
+      // Simpan Aturan Ongkir 2 Zona Radius
+      const z1Km = Math.max(0.5, parseFloat(document.getElementById('settingsZone1MaxKm')?.value) || 8);
+      const z1Min = parseInt(String(document.getElementById('settingsZone1FreeMin')?.value || '').replace(/\D/g, ''), 10) || 0;
+      const z1Fee = parseInt(String(document.getElementById('settingsZone1Fee')?.value || '').replace(/\D/g, ''), 10) || 0;
+      const z2Km = Math.max(z1Km, parseFloat(document.getElementById('settingsZone2MaxKm')?.value) || 10);
+      const z2Min = parseInt(String(document.getElementById('settingsZone2FreeMin')?.value || '').replace(/\D/g, ''), 10) || 0;
+      const z2Fee = parseInt(String(document.getElementById('settingsZone2Fee')?.value || '').replace(/\D/g, ''), 10) || 0;
+
+      currentStore.zone1MaxKm = z1Km;
+      currentStore.zone1FreeMin = z1Min;
+      currentStore.zone1Fee = z1Fee;
+      currentStore.zone2MaxKm = z2Km;
+      currentStore.zone2FreeMin = z2Min;
+      currentStore.zone2Fee = z2Fee;
+      // Sinkronkan field lama agar kompatibel
+      currentStore.freeOngkirMin = z1Min;
+      currentStore.freeOngkirMaxKm = z1Km;
+      currentStore.localDeliveryFee = z1Fee;
+      currentStore.maxDeliveryKm = z2Km;
 
       // Simpan Wilayah Toko, Pembatasan Kabupaten & Titik Koordinat Toko
       const provSelEl = document.getElementById('settingsStoreProvSelect');
@@ -4821,7 +4864,7 @@
       currentStore.restrictToRegency = !!document.getElementById('settingsRestrictRegency')?.checked;
 
       if (currentStore.restrictToRegency && !currentStore.storeRegencyName) {
-        alert('⚠️ Anda mencentang "Batasi pesanan hanya dalam Kabupaten/Kota toko", mohon pilih Provinsi & Kabupaten/Kota Toko terlebih dahulu!');
+        alert('Pilih Provinsi & Kabupaten/Kota Toko terlebih dahulu.');
         regSelEl?.focus();
         return;
       }
@@ -6223,6 +6266,7 @@ Cobain bikin katalog tokomu di sini:
     }
 
     async function initBuyerWilayahAndMap() {
+      const cfg = getStoreDeliveryConfig(currentStore);
       const saved = loadSavedBuyerProfile();
       const nameEl = document.getElementById('customerName');
       const phoneEl = document.getElementById('customerPhone');
@@ -6241,37 +6285,57 @@ Cobain bikin katalog tokomu di sini:
       const villSel = document.getElementById('buyerVillSelect');
 
       const provinces = await fetchWilayahData('provinces.json');
-      populateRegionDropdownOptions(provSel, provinces, '-- Pilih Provinsi --');
+      populateRegionDropdownOptions(provSel, provinces, 'Pilih Provinsi');
 
-      // Default provinsi mengikuti provinsi toko jika pelanggan baru pertama kali buka
-      const targetProvId = saved.provId || currentStore?.storeProvId || '';
-      if (targetProvId === '__MANUAL__') {
+      // Jika toko mengunci wilayah ke Kabupaten/Kota toko (misal Sulawesi Barat - Kabupaten Mamuju), otomatis kunci Provinsi & Kabupaten!
+      const isLockedToStore = cfg.restrictToRegency && !!cfg.storeRegencyName;
+
+      const storeProvMatch = provinces.find(p => p.id === String(cfg.storeProvId)) ||
+        provinces.find(p => p.name.toLowerCase() === String(cfg.storeProvName || '').toLowerCase());
+
+      const targetProvId = isLockedToStore
+        ? (storeProvMatch?.id || '')
+        : (saved.provId || storeProvMatch?.id || '');
+
+      if (provSel) provSel.disabled = isLockedToStore;
+      if (regSel) regSel.disabled = isLockedToStore;
+
+      if (targetProvId === '__MANUAL__' && !isLockedToStore) {
         provSel.value = '__MANUAL__';
         syncManualInputVisibility('buyerProvSelect', 'buyerProvManual', saved.provName || '');
       } else if (targetProvId && provinces.some(p => p.id === String(targetProvId))) {
         provSel.value = String(targetProvId);
         syncManualInputVisibility('buyerProvSelect', 'buyerProvManual');
         const regencies = await fetchWilayahData(`regencies/${targetProvId}.json`);
-        populateRegionDropdownOptions(regSel, regencies, '-- Pilih Kabupaten/Kota --');
+        populateRegionDropdownOptions(regSel, regencies, 'Pilih Kab/Kota');
 
-        const targetRegId = saved.regId || (saved.provId ? '' : (currentStore?.storeRegId || ''));
-        if (targetRegId === '__MANUAL__') {
+        const storeRegMatch = regencies.find(r => r.id === String(cfg.storeRegId)) ||
+          regencies.find(r => normalizeRegencyComparable(r.name) === normalizeRegencyComparable(cfg.storeRegencyName));
+
+        const targetRegId = isLockedToStore
+          ? (storeRegMatch?.id || '')
+          : (saved.regId || (saved.provId ? '' : (storeRegMatch?.id || '')));
+
+        if (targetRegId === '__MANUAL__' && !isLockedToStore) {
           regSel.value = '__MANUAL__';
           syncManualInputVisibility('buyerRegSelect', 'buyerRegManual', saved.regName || '');
         } else if (targetRegId && regencies.some(r => r.id === String(targetRegId))) {
           regSel.value = String(targetRegId);
           syncManualInputVisibility('buyerRegSelect', 'buyerRegManual');
           const districts = await fetchWilayahData(`districts/${targetRegId}.json`);
-          populateRegionDropdownOptions(distSel, districts, '-- Pilih Kecamatan --');
+          populateRegionDropdownOptions(distSel, districts, 'Pilih Kecamatan');
 
-          if (saved.distId === '__MANUAL__') {
+          const canReuseSavedSub = !isLockedToStore || !saved.regName ||
+            normalizeRegencyComparable(saved.regName) === normalizeRegencyComparable(cfg.storeRegencyName);
+
+          if (canReuseSavedSub && saved.distId === '__MANUAL__') {
             distSel.value = '__MANUAL__';
             syncManualInputVisibility('buyerDistSelect', 'buyerDistManual', saved.distName || '');
-          } else if (saved.distId && districts.some(d => d.id === String(saved.distId))) {
+          } else if (canReuseSavedSub && saved.distId && districts.some(d => d.id === String(saved.distId))) {
             distSel.value = String(saved.distId);
             syncManualInputVisibility('buyerDistSelect', 'buyerDistManual');
             const villages = await fetchWilayahData(`villages/${saved.distId}.json`);
-            populateRegionDropdownOptions(villSel, villages, '-- Pilih Kelurahan/Desa --');
+            populateRegionDropdownOptions(villSel, villages, 'Pilih Kelurahan');
 
             if (saved.villId === '__MANUAL__') {
               villSel.value = '__MANUAL__';
@@ -6281,16 +6345,16 @@ Cobain bikin katalog tokomu di sini:
               syncManualInputVisibility('buyerVillSelect', 'buyerVillManual');
             }
           } else {
-            populateRegionDropdownOptions(villSel, [], '-- Pilih Kelurahan/Desa --');
+            populateRegionDropdownOptions(villSel, [], 'Pilih Kelurahan');
           }
         } else {
-          populateRegionDropdownOptions(distSel, [], '-- Pilih Kecamatan --');
-          populateRegionDropdownOptions(villSel, [], '-- Pilih Kelurahan/Desa --');
+          populateRegionDropdownOptions(distSel, [], 'Pilih Kecamatan');
+          populateRegionDropdownOptions(villSel, [], 'Pilih Kelurahan');
         }
       } else {
-        populateRegionDropdownOptions(regSel, [], '-- Pilih Kabupaten/Kota --');
-        populateRegionDropdownOptions(distSel, [], '-- Pilih Kecamatan --');
-        populateRegionDropdownOptions(villSel, [], '-- Pilih Kelurahan/Desa --');
+        populateRegionDropdownOptions(regSel, [], 'Pilih Kab/Kota');
+        populateRegionDropdownOptions(distSel, [], 'Pilih Kecamatan');
+        populateRegionDropdownOptions(villSel, [], 'Pilih Kelurahan');
       }
 
       handleDeliveryMethodChange();
@@ -6397,7 +6461,7 @@ Cobain bikin katalog tokomu di sini:
 
     function handleDeliveryMethodChange() {
       const selectedDelivery = document.querySelector('input[name="deliveryMethod"]:checked')?.value || '';
-      const isPickup = selectedDelivery.toLowerCase().includes('ambil sendiri');
+      const isPickup = selectedDelivery.toLowerCase().includes('ambil');
       const subGrid = document.getElementById('buyerSubRegionGrid');
       const streetWrap = document.getElementById('buyerStreetAddressWrap');
       const mapWrap = document.getElementById('buyerMapWrap');
@@ -6409,11 +6473,7 @@ Cobain bikin katalog tokomu di sini:
         if (subGrid) subGrid.classList.add('hidden');
         if (streetWrap) streetWrap.classList.add('hidden');
         if (mapWrap) mapWrap.classList.add('hidden');
-        // Jika toko membatasi Kabupaten, tetap tampilkan Provinsi & Kabupaten agar validasi wilayah berjalan
-        if (regionWrap) {
-          if (currentStore?.restrictToRegency) regionWrap.classList.remove('hidden');
-          else regionWrap.classList.add('hidden');
-        }
+        if (regionWrap) regionWrap.classList.add('hidden');
         if (pickupNote) pickupNote.classList.remove('hidden');
         const storeGmaps = currentStore?.mapsUrl ||
           ((currentStore?.storeLat && currentStore?.storeLng) ? `https://www.google.com/maps?q=${currentStore.storeLat},${currentStore.storeLng}` : '');
@@ -6570,13 +6630,9 @@ Cobain bikin katalog tokomu di sini:
     }
 
     function getActiveShippingComputation(subtotalPrice) {
+      const cfg = getStoreDeliveryConfig(currentStore);
       const selectedDelivery = document.querySelector('input[name="deliveryMethod"]:checked')?.value || '';
-      const isPickup = selectedDelivery.toLowerCase().includes('ambil sendiri');
-      const minFreeOngkir = currentStore?.freeOngkirMin !== undefined ? (parseInt(currentStore.freeOngkirMin, 10) || 0) : 75000;
-      const freeOngkirMaxKm = Math.max(0, parseFloat(currentStore?.freeOngkirMaxKm) || 0);
-      const baseLocalFee = currentStore?.localDeliveryFee !== undefined ? (parseInt(currentStore.localDeliveryFee, 10) || 0) : 5000;
-      const extraFeePerKm = Math.max(0, parseInt(currentStore?.extraFeePerKm, 10) || 0);
-      const maxDeliveryKm = Math.max(0, parseFloat(currentStore?.maxDeliveryKm) || 0);
+      const isPickup = selectedDelivery.toLowerCase().includes('ambil');
 
       const hasStoreCoords = currentStore && currentStore.storeLat !== '' && currentStore.storeLng !== '' &&
                              !isNaN(parseFloat(currentStore.storeLat)) && !isNaN(parseFloat(currentStore.storeLng));
@@ -6592,64 +6648,76 @@ Cobain bikin katalog tokomu di sini:
         );
       }
 
-      // 1. Validasi Pembatasan Wilayah Kabupaten/Kota (Opsional)
+      // 1. Validasi Pembatasan Kabupaten/Kota (default: Kabupaten Mamuju)
       const reg = getBuyerRegionSelection();
       let blockedByRegency = false;
       let needsRegencySelection = false;
       let blockReason = '';
 
-      if (currentStore?.restrictToRegency && currentStore.storeRegencyName) {
+      if (!isPickup && cfg.restrictToRegency && cfg.storeRegencyName) {
         if (!reg.regName) {
           needsRegencySelection = true;
-        } else if (normalizeRegencyComparable(reg.regName) !== normalizeRegencyComparable(currentStore.storeRegencyName)) {
+        } else if (normalizeRegencyComparable(reg.regName) !== normalizeRegencyComparable(cfg.storeRegencyName)) {
           blockedByRegency = true;
-          blockReason = `🚫 Maaf, saat ini <b>${escapeHtmlSafe(currentStore.name)}</b> hanya melayani pemesanan untuk wilayah <b>${escapeHtmlSafe(currentStore.storeRegencyName)}</b>.`;
+          blockReason = `🚫 Khusus wilayah <b>${escapeHtmlSafe(cfg.storeRegencyName)}</b>.`;
         }
       }
 
-      // 2. Validasi Batas Jarak Maksimal Pengantaran Kurir Toko (Opsional)
+      // 2. Hitung Zona Radius (Zona 1: ≤ 8 km, Zona 2: 8–10 km, > 10 km tidak bisa diantar)
+      let activeZone = 1; // 1 = dekat, 2 = menengah, 3 = di luar jangkauan
+      let activeFreeMin = cfg.zone1FreeMin;
+      let activeFee = cfg.zone1Fee;
       let blockedByDistance = false;
-      if (!blockedByRegency && !isPickup && maxDeliveryKm > 0 && distanceKm !== null && distanceKm > maxDeliveryKm) {
-        blockedByDistance = true;
-        blockReason = `🚫 Jarak pengantaran ke titik Anda (<b>${distanceKm} km</b>) melebihi batas maksimal jangkauan kurir toko (<b>${maxDeliveryKm} km</b>). Silakan pilih <b>Ambil Sendiri</b>.`;
+
+      if (!isPickup && distanceKm !== null) {
+        if (distanceKm <= cfg.zone1MaxKm) {
+          activeZone = 1;
+          activeFreeMin = cfg.zone1FreeMin;
+          activeFee = cfg.zone1Fee;
+        } else if (distanceKm <= cfg.zone2MaxKm) {
+          activeZone = 2;
+          activeFreeMin = cfg.zone2FreeMin;
+          activeFee = cfg.zone2Fee;
+        } else {
+          activeZone = 3;
+          blockedByDistance = true;
+          if (!blockedByRegency) {
+            blockReason = `🚫 Jarak <b>${distanceKm} km</b> di luar jangkauan antar (maks. ${cfg.zone2MaxKm} km). Pilih <b>Ambil di Toko</b>.`;
+          }
+        }
       }
 
-      // 3. Hitung Gratis Ongkir (Berdasarkan Minimal Belanja DAN Batas Jarak Km)
-      const requiresDistanceCheck = !isPickup && hasStoreCoords && (freeOngkirMaxKm > 0 || extraFeePerKm > 0 || maxDeliveryKm > 0);
-      const meetsMinSpend = (minFreeOngkir === 0 && baseLocalFee === 0) || (minFreeOngkir > 0 && subtotalPrice >= minFreeOngkir);
-      const withinFreeDistance = (freeOngkirMaxKm <= 0) || (distanceKm !== null && distanceKm <= freeOngkirMaxKm) || (!hasStoreCoords);
-
+      const requiresDistanceCheck = !isPickup && hasStoreCoords;
       let gotFreeOngkir = false;
-      let deliveryFee = baseLocalFee;
-      let extraKm = 0;
+      let deliveryFee = activeFee;
 
       if (isPickup) {
         gotFreeOngkir = true;
         deliveryFee = 0;
-      } else if (meetsMinSpend && withinFreeDistance) {
+      } else if (blockedByDistance) {
+        gotFreeOngkir = false;
+        deliveryFee = 0;
+      } else if (activeFreeMin > 0 && subtotalPrice >= activeFreeMin) {
+        gotFreeOngkir = true;
+        deliveryFee = 0;
+      } else if (activeFreeMin === 0 && activeFee === 0) {
         gotFreeOngkir = true;
         deliveryFee = 0;
       } else {
-        if (freeOngkirMaxKm > 0 && distanceKm !== null && distanceKm > freeOngkirMaxKm) {
-          extraKm = Math.ceil(distanceKm - freeOngkirMaxKm);
-        }
-        deliveryFee = baseLocalFee + (extraKm * extraFeePerKm);
+        gotFreeOngkir = false;
+        deliveryFee = activeFee;
       }
 
       return {
         isPickup,
-        minFreeOngkir,
-        freeOngkirMaxKm,
-        baseLocalFee,
-        extraFeePerKm,
-        maxDeliveryKm,
+        cfg,
+        activeZone,
+        minFreeOngkir: activeFreeMin,
+        baseLocalFee: activeFee,
         hasStoreCoords,
         hasBuyerCoords,
         requiresDistanceCheck,
         distanceKm,
-        extraKm,
-        meetsMinSpend,
-        withinFreeDistance,
         gotFreeOngkir,
         deliveryFee,
         blockedByRegency,
@@ -6673,7 +6741,6 @@ Cobain bikin katalog tokomu di sini:
         }
       }
 
-      // Cek validitas kode promo jika ada
       const storePromoCode = (currentStore?.promoCode || '').trim().toUpperCase();
       const storePromoAmt = parseInt(currentStore?.promoAmount, 10) || 0;
       if (!storePromoCode || storePromoAmt <= 0 || appliedPromoCodeStr !== storePromoCode) {
@@ -6695,23 +6762,26 @@ Cobain bikin katalog tokomu di sini:
       const feeText = document.getElementById('cartDeliveryFeeText');
       if (feeRow && feeText) {
         const distSuffix = (!ship.isPickup && ship.distanceKm !== null) ? ` (${ship.distanceKm} km)` : '';
-        if (feeLabel) feeLabel.innerText = `Ongkos Antar${distSuffix}:`;
+        if (feeLabel) feeLabel.innerText = `Ongkir${distSuffix}`;
         if (ship.isPickup) {
           feeText.className = 'text-emerald-700 font-extrabold';
-          feeText.innerText = 'GRATIS (Ambil Sendiri)';
+          feeText.innerText = 'Gratis';
+        } else if (ship.blockedByDistance) {
+          feeText.className = 'text-rose-600 font-extrabold';
+          feeText.innerText = 'Di luar jangkauan';
         } else if (ship.requiresDistanceCheck && ship.distanceKm === null) {
           feeText.className = 'text-amber-700 font-bold';
-          feeText.innerText = 'Tandai Peta Rumah';
+          feeText.innerText = 'Pilih pin peta';
         } else if (effectiveDeliveryFee === 0) {
           feeText.className = 'text-emerald-700 font-extrabold';
-          feeText.innerText = 'GRATIS ANTAR 🎉';
+          feeText.innerText = 'Gratis';
         } else {
           feeText.className = 'text-slate-800 font-bold';
-          feeText.innerText = '+' + formatRupiah(effectiveDeliveryFee);
+          feeText.innerText = formatRupiah(effectiveDeliveryFee);
         }
       }
 
-      // Update Peringatan Pembatasan Kabupaten / Jarak & Tombol Checkout
+      // Peringatan & Status Tombol Checkout
       const blockAlert = document.getElementById('buyerAreaBlockAlert');
       const sendBtn = document.getElementById('btnSendWaOrder');
       const sendBtnLabel = document.getElementById('btnSendWaOrderLabel');
@@ -6720,49 +6790,49 @@ Cobain bikin katalog tokomu di sini:
           blockAlert.innerHTML = ship.blockReason;
           blockAlert.classList.remove('hidden');
           if (sendBtn) sendBtn.disabled = true;
-          if (sendBtnLabel) sendBtnLabel.innerText = 'DI LUAR JANGKAUAN LAYANAN TOKO';
+          if (sendBtnLabel) sendBtnLabel.innerText = 'Di Luar Jangkauan Antar';
         } else {
           blockAlert.classList.add('hidden');
           if (sendBtn) sendBtn.disabled = false;
-          if (sendBtnLabel) sendBtnLabel.innerText = 'KIRIM PESANAN KE WHATSAPP TOKO';
+          if (sendBtnLabel) sendBtnLabel.innerText = 'Pesan via WhatsApp';
         }
       }
 
-      // Update Bar Info Jarak di Bawah Peta Pembeli
+      // Bar Info Jarak Ringkas di Bawah Peta
       const distBar = document.getElementById('buyerDistanceInfoBar');
       if (distBar && !ship.isPickup) {
         if (!ship.hasBuyerCoords) {
           distBar.className = 'p-2 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 font-semibold';
-          distBar.innerHTML = `📍 Ketuk peta di atas atau klik <b>GPS Rumah Saya</b> untuk menandai titik pengantaran.`;
+          distBar.innerHTML = `Ketuk peta atau klik <b>GPS Saya</b> untuk hitung ongkir.`;
         } else if (ship.distanceKm !== null) {
-          const freeLimitInfo = ship.freeOngkirMaxKm > 0
-            ? (ship.distanceKm <= ship.freeOngkirMaxKm
-                ? `<span class="text-emerald-700 font-extrabold">✓ Masuk radius Gratis Ongkir (≤ ${ship.freeOngkirMaxKm} km)</span>`
-                : `<span class="text-amber-700 font-bold">Lewat radius Gratis Ongkir (${ship.freeOngkirMaxKm} km)</span>`)
-            : `<span class="text-emerald-700 font-bold">✓ Titik rumah siap dikirim ke kurir</span>`;
-          distBar.className = 'p-2 bg-emerald-50/70 border border-emerald-200 rounded-xl text-[11px] text-slate-800 flex flex-wrap items-center justify-between gap-1';
-          distBar.innerHTML = `<span class="font-extrabold text-slate-900">📏 Jarak dari Toko: ${ship.distanceKm} km</span>${freeLimitInfo}`;
+          if (ship.activeZone === 3) {
+            distBar.className = 'p-2 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-800 font-bold';
+            distBar.innerHTML = `🚫 Jarak <b>${ship.distanceKm} km</b> • Maks. antar ${ship.cfg.zone2MaxKm} km`;
+          } else {
+            distBar.className = 'p-2 bg-emerald-50/70 border border-emerald-200 rounded-xl text-[11px] text-slate-800 flex flex-wrap items-center justify-between gap-1';
+            distBar.innerHTML = `<span class="font-extrabold text-slate-900">📍 Jarak ${ship.distanceKm} km</span><span class="text-emerald-700 font-bold">Gratis ongkir min. ${formatRupiah(ship.minFreeOngkir)}</span>`;
+          }
         } else {
           distBar.className = 'p-2 bg-blue-50/70 border border-blue-200 rounded-xl text-[11px] text-blue-900 font-semibold';
-          distBar.innerHTML = `✓ Titik koordinat rumah tersimpan (${buyerPinCoords.lat.toFixed(4)}, ${buyerPinCoords.lng.toFixed(4)}) — Link Maps otomatis dikirim ke kurir.`;
+          distBar.innerHTML = `📍 Pin lokasi tersimpan (${buyerPinCoords.lat.toFixed(4)}, ${buyerPinCoords.lng.toFixed(4)})`;
         }
       }
 
-      // #26: Ringkasan Estimasi Berat
+      // Ringkasan Berat
       const weightRow = document.getElementById('cartWeightSummaryRow');
       const weightVal = document.getElementById('cartTotalWeightText');
       if (weightRow && weightVal) {
         if (totalWeightGrams > 0) {
           weightRow.classList.remove('hidden');
           weightVal.innerText = totalWeightGrams >= 1000
-            ? `${(totalWeightGrams / 1000).toFixed(2)} kg (${totalWeightGrams} gr)`
-            : `${totalWeightGrams} gram`;
+            ? `${(totalWeightGrams / 1000).toFixed(2)} kg`
+            : `${totalWeightGrams} gr`;
         } else {
           weightRow.classList.add('hidden');
         }
       }
 
-      // #16: Ringkasan Potongan Voucher
+      // Ringkasan Voucher
       const discRow = document.getElementById('cartDiscountSummaryRow');
       const discVal = document.getElementById('cartDiscountText');
       if (discRow && discVal) {
@@ -6774,31 +6844,27 @@ Cobain bikin katalog tokomu di sini:
         }
       }
 
-      // #17: Progress Bar Gratis Antar Sembako (Memperhitungkan Minimal Belanja & Batas Jarak Km)
+      // Progress Bar Gratis Ongkir Singkat Ala Marketplace
       const foBox = document.getElementById('freeOngkirProgressBox');
       const foText = document.getElementById('freeOngkirText');
       const foBar = document.getElementById('freeOngkirBar');
       if (foBox && foText && foBar) {
-        if (totalQty > 0 && (ship.minFreeOngkir > 0 || ship.isPickup)) {
+        if (totalQty > 0 && !ship.blockedByDistance) {
           foBox.classList.remove('hidden');
-          const maxKmNote = (ship.hasStoreCoords && ship.freeOngkirMaxKm > 0) ? ` (radius maks. ${ship.freeOngkirMaxKm} km)` : '';
           if (ship.isPickup) {
             foBar.style.width = '100%';
-            foText.innerHTML = `🏠 <b>Ambil Sendiri di Toko</b> — Bebas ongkos antar (<b>Rp 0</b>)!`;
-          } else if (ship.hasStoreCoords && ship.freeOngkirMaxKm > 0 && ship.distanceKm !== null && ship.distanceKm > ship.freeOngkirMaxKm) {
-            foBar.style.width = '100%';
-            foText.innerHTML = `🛵 Jarak rumah Anda <b>${ship.distanceKm} km</b> melewati batas Gratis Ongkir (<b>${ship.freeOngkirMaxKm} km</b>). Ongkir: <b>${formatRupiah(ship.deliveryFee)}</b>.`;
-          } else if (ship.requiresDistanceCheck && ship.distanceKm === null && subtotalPrice >= ship.minFreeOngkir) {
-            foBar.style.width = '100%';
-            foText.innerHTML = `📍 Belanja sudah cukup! Silakan <b>tandai titik rumah di peta bawah</b> untuk cek Gratis Ongkir${maxKmNote}.`;
+            foText.innerHTML = `🏠 <b>Ambil di Toko</b> • Gratis Ongkir`;
+          } else if (ship.requiresDistanceCheck && ship.distanceKm === null) {
+            foBar.style.width = '0%';
+            foText.innerHTML = `📍 Tandai <b>Pin Lokasi</b> untuk cek Gratis Ongkir (≤${ship.cfg.zone1MaxKm} km min. ${formatRupiah(ship.cfg.zone1FreeMin)})`;
           } else if (ship.gotFreeOngkir) {
             foBar.style.width = '100%';
-            foText.innerHTML = `🎉 <b>Selamat!</b> Pesanan Anda dapat <b>GRATIS ANTAR ke Rumah!</b>${ship.distanceKm !== null ? ` (${ship.distanceKm} km)` : ''}`;
+            foText.innerHTML = `🎉 <b>Gratis Ongkir aktif!</b>`;
           } else {
-            const pct = Math.min(100, Math.round((subtotalPrice / ship.minFreeOngkir) * 100));
+            const pct = ship.minFreeOngkir > 0 ? Math.min(100, Math.round((subtotalPrice / ship.minFreeOngkir) * 100)) : 0;
             const diff = Math.max(0, ship.minFreeOngkir - subtotalPrice);
             foBar.style.width = `${pct}%`;
-            foText.innerHTML = `🛵 Tambah <b>${formatRupiah(diff)}</b> lagi untuk <b>GRATIS ANTAR</b>${maxKmNote}! (Ongkir saat ini ${formatRupiah(ship.deliveryFee)})`;
+            foText.innerHTML = `Tambah <b>${formatRupiah(diff)}</b> lagi untuk <b>Gratis Ongkir</b> (Ongkir ${formatRupiah(ship.deliveryFee)})`;
           }
         } else {
           foBox.classList.add('hidden');
@@ -6854,17 +6920,17 @@ Cobain bikin katalog tokomu di sini:
     }
 
     function openCartModal() {
-      // Sesuaikan label jam kloter antar Pagi & Sore sesuai pengaturan toko
+      // Jadwal langsung jam saja (ringkas & jelas)
       const morningTime = currentStore?.morningSlot || '08.00 - 11.00';
       const afternoonTime = currentStore?.afternoonSlot || '16.00 - 18.00';
       const rMorning = document.getElementById('radioDeliveryMorning');
       const lMorning = document.getElementById('labelDeliveryMorning');
       const rAfternoon = document.getElementById('radioDeliveryAfternoon');
       const lAfternoon = document.getElementById('labelDeliveryAfternoon');
-      if (rMorning) rMorning.value = `Antar Kloter Pagi (${morningTime})`;
-      if (lMorning) lMorning.innerText = `🌅 Antar Kloter Pagi (${morningTime})`;
-      if (rAfternoon) rAfternoon.value = `Antar Kloter Sore (${afternoonTime})`;
-      if (lAfternoon) lAfternoon.innerText = `🌇 Antar Kloter Sore (${afternoonTime})`;
+      if (rMorning) rMorning.value = morningTime;
+      if (lMorning) lMorning.innerText = morningTime;
+      if (rAfternoon) rAfternoon.value = afternoonTime;
+      if (lAfternoon) lAfternoon.innerText = afternoonTime;
 
       const dsWrap = document.getElementById('dropshipToggleWrap');
       if (dsWrap) {
@@ -7082,21 +7148,27 @@ Cobain bikin katalog tokomu di sini:
 
     function sendOrderToWhatsApp() {
       if (currentStore?.isClosed === true) {
-        alert('Maaf, toko sedang tutup sementara (Libur / Full Order). Silakan kembali lagi nanti.');
+        alert('Maaf, toko sedang tutup sementara.');
         return;
       }
 
       const custName = document.getElementById('customerName').value.trim();
       const custPhone = document.getElementById('customerPhone')?.value.trim() || '';
+      const cleanCustPhone = custPhone.replace(/\D/g, '');
       const rawAddress = document.getElementById('customerAddress').value.trim();
-      const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked')?.value || 'Antar Kloter Pagi (08.00 - 11.00)';
-      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD (Bayar Saat Sembako Tiba)';
-      const isPickupOrder = deliveryMethod.toLowerCase().includes('ambil sendiri');
+      const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked')?.value || (currentStore?.morningSlot || '08.00 - 11.00');
+      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD';
+      const isPickupOrder = deliveryMethod.toLowerCase().includes('ambil');
       const reg = getBuyerRegionSelection();
 
       if (!custName) {
-        alert('Mohon isi Nama Penerima terlebih dahulu.');
+        alert('Nama penerima wajib diisi.');
         document.getElementById('customerName')?.focus();
+        return;
+      }
+      if (!cleanCustPhone || cleanCustPhone.length < 9) {
+        alert('No. WhatsApp wajib diisi (minimal 9 angka).');
+        document.getElementById('customerPhone')?.focus();
         return;
       }
 
@@ -7108,9 +7180,8 @@ Cobain bikin katalog tokomu di sini:
 
       const ship = getActiveShippingComputation(subtotalCheck);
 
-      // Validasi pembatasan Kabupaten/Kota (Opsional dari Pengaturan Toko)
       if (ship.needsRegencySelection) {
-        alert(`Mohon pilih Provinsi dan Kabupaten/Kota alamat Anda (Toko melayani wilayah ${currentStore.storeRegencyName}).`);
+        alert(`Pilih wilayah ${ship.cfg.storeRegencyName}.`);
         document.getElementById('buyerRegSelect')?.focus();
         return;
       }
@@ -7120,17 +7191,17 @@ Cobain bikin katalog tokomu di sini:
       }
 
       if (!isPickupOrder) {
-        if (!reg.provName || !reg.regName || !reg.distName || !reg.villName) {
-          alert('Mohon lengkapi pilihan Provinsi, Kabupaten/Kota, Kecamatan, dan Kelurahan/Desa tujuan pengantaran!');
+        if (!reg.distName || !reg.villName) {
+          alert('Pilih Kecamatan & Kelurahan terlebih dahulu.');
           return;
         }
         if (!rawAddress) {
-          alert('Mohon isi Alamat Detail & Patokan Rumah (Nama Jalan, RT/RW, Warna Pagar, dll.) agar kurir mudah menemukan rumah Anda!');
+          alert('Detail alamat & patokan wajib diisi.');
           document.getElementById('customerAddress')?.focus();
           return;
         }
         if (ship.requiresDistanceCheck && !ship.hasBuyerCoords) {
-          alert('Mohon tandai titik rumah Anda pada peta (ketuk peta atau klik tombol "📍 GPS Rumah Saya") untuk menghitung jarak pengantaran!');
+          alert('Tandai Pin Lokasi di peta (atau klik GPS Saya) untuk menghitung ongkir.');
           document.getElementById('buyerCheckoutMap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
