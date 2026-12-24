@@ -377,6 +377,17 @@
               <span class="text-slate-400 group-hover:text-emerald-600">›</span>
             </button>
 
+            <button onclick="applySembakoOnlineStarterPack(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 text-slate-800">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">🛒</span>
+                <div>
+                  <div class="font-bold text-amber-950">Muat Katalog Sembako &amp; Paket</div>
+                  <div class="text-[10px] text-amber-800/80 font-normal">Isi 12 sembako + Paket Hemat + Kloter Antar</div>
+                </div>
+              </div>
+              <span class="text-amber-600">›</span>
+            </button>
+
             <button onclick="openShareModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
               <div class="flex items-center space-x-3">
                 <span class="text-lg">📢</span>
@@ -854,25 +865,44 @@
           </div>
         </div>
 
-        <!-- KODE KUPON DISKON & MINIMAL GRATIS ONGKIR -->
+        <!-- KODE KUPON DISKON, ONGKIR LOKAL & JADWAL KLOTER ANTAR SEMBAKO -->
         <div class="p-3 bg-emerald-50/50 border border-emerald-200 rounded-2xl space-y-2.5">
-          <div class="text-xs font-bold text-emerald-950">🎟️ Kupon Toko & Pemicu Gratis Ongkir <span class="text-slate-400 font-normal">(Opsional)</span>:</div>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="text-xs font-bold text-emerald-950">🛵 Pengantaran Sembako, Gratis Ongkir &amp; Kupon:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Kode Kupon:</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🚚 Min. Belanja Gratis Antar (Rp):</label>
+              <input type="text" inputmode="numeric" id="settingsFreeOngkirMin" oninput="formatPriceInput(this)" placeholder="Contoh: 75.000"
+                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🛵 Ongkir Lokal di Bawah Minimal (Rp):</label>
+              <input type="text" inputmode="numeric" id="settingsLocalDeliveryFee" oninput="formatPriceInput(this)" placeholder="Contoh: 5.000"
+                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🌅 Jam Antar Kloter Pagi:</label>
+              <input type="text" id="settingsMorningSlot" placeholder="08.00 - 11.00 WITA"
+                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🌇 Jam Antar Kloter Sore:</label>
+              <input type="text" id="settingsAfternoonSlot" placeholder="16.00 - 18.00 WITA"
+                class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-emerald-200/60">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🎟️ Kode Kupon (Opsional):</label>
               <input type="text" id="settingsPromoCode" placeholder="Contoh: HEMAT10"
                 class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-black uppercase text-emerald-900">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Potongan Kupon (Rp):</label>
-              <input type="text" inputmode="numeric" id="settingsPromoAmount" oninput="formatPriceInput(this)" placeholder="Contoh: 10.000"
+              <input type="text" inputmode="numeric" id="settingsPromoAmount" oninput="formatPriceInput(this)" placeholder="Contoh: 5.000"
                 class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-emerald-800">
             </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">🚚 Minimal Belanja Gratis Ongkir (Rp):</label>
-            <input type="text" inputmode="numeric" id="settingsFreeOngkirMin" oninput="formatPriceInput(this)" placeholder="Contoh: 100.000 (Kosongkan jika tidak ada)"
-              class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
           </div>
         </div>
         <div class="pt-2 border-t border-slate-100 space-y-2">
@@ -1318,66 +1348,87 @@
 
       <!-- CUSTOMER FORM & CHECKOUT -->
       <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-3 max-h-[55vh] overflow-y-auto">
-        <!-- BAR PEMICU GRATIS ONGKIR (OPSIONAL) -->
-        <div id="freeOngkirProgressBox" class="hidden p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 flex items-center gap-2">
-          <i data-lucide="truck" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
-          <span id="freeOngkirProgressText">Tambah belanja lagi untuk Gratis Ongkir!</span>
+        <!-- BAR PROGRESS GRATIS ANTAR SEMBAKO -->
+        <div id="freeOngkirProgressBox" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="truck" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+            <span id="freeOngkirText" class="leading-snug">Tambah belanja lagi untuk Gratis Antar!</span>
+          </div>
+          <div class="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
+            <div id="freeOngkirBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
         </div>
 
         <!-- INPUT KUPON PROMO TOKO (TAMPIL JIKA TOKO PUNYA KUPON) -->
-        <div id="cartPromoBox" class="hidden flex gap-2">
-          <input type="text" id="cartPromoInput" placeholder="Masukkan Kode Promo / Kupon"
-            class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <button type="button" onclick="applyCartPromoCode()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">
-            Pakai Kupon
-          </button>
+        <div id="cartPromoBox" class="hidden space-y-1">
+          <div class="flex gap-2">
+            <input type="text" id="cartPromoInput" placeholder="Masukkan Kode Promo / Kupon"
+              class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="button" onclick="applyCartPromoCode()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">
+              Pakai Kupon
+            </button>
+          </div>
+          <div id="cartPromoStatusMsg" class="hidden"></div>
         </div>
 
-        <!-- PILIHAN PENGIRIMAN / PENGAMBILAN -->
+        <!-- PILIHAN JADWAL PENGANTARAN KLOTER SEMBAKO / AMBIL DI RUMAH -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Metode Pengiriman:</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer">
-              <input type="radio" name="deliveryMethod" value="Diantar Kurir / Ekspedisi" checked class="text-emerald-600">
-              <span>🛵 Diantar / Kurir</span>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Pilih Jadwal Pengantaran / Pengambilan:</label>
+          <div class="grid grid-cols-1 gap-1.5">
+            <label class="flex items-center justify-between p-2.5 bg-white border border-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
+              <span class="flex items-center gap-2">
+                <input type="radio" name="deliveryMethod" id="radioDeliveryMorning" value="Antar Kloter Pagi (08.00 - 11.00)" onchange="updateCartDisplay()" checked class="text-emerald-600">
+                <span id="labelDeliveryMorning">🌅 Antar Kloter Pagi (08.00 - 11.00)</span>
+              </span>
+              <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Diantar</span>
             </label>
-            <label class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer">
-              <input type="radio" name="deliveryMethod" value="Ambil Sendiri di Toko" class="text-emerald-600">
-              <span>🏪 Ambil di Toko</span>
+            <label class="flex items-center justify-between p-2.5 bg-white border border-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
+              <span class="flex items-center gap-2">
+                <input type="radio" name="deliveryMethod" id="radioDeliveryAfternoon" value="Antar Kloter Sore (16.00 - 18.00)" onchange="updateCartDisplay()" class="text-emerald-600">
+                <span id="labelDeliveryAfternoon">🌇 Antar Kloter Sore (16.00 - 18.00)</span>
+              </span>
+              <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Diantar</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 bg-white border border-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold text-slate-800 cursor-pointer transition-all">
+              <span class="flex items-center gap-2">
+                <input type="radio" name="deliveryMethod" id="radioDeliveryPickup" value="Ambil Sendiri di Rumah" onchange="updateCartDisplay()" class="text-emerald-600">
+                <span>🏠 Ambil Sendiri di Rumah</span>
+              </span>
+              <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Bebas Ongkir</span>
             </label>
           </div>
         </div>
 
-        <!-- PILIHAN CARA PEMBAYARAN: CASH / TRANSFER / COD -->
+        <!-- PILIHAN CARA PEMBAYARAN: COD / QRIS & TRANSFER / TUNAI -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Metode Pembayaran:</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Metode Pembayaran:</label>
           <div class="grid grid-cols-3 gap-2">
-            <label class="flex items-center justify-center gap-1.5 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
-              <input type="radio" name="paymentMethod" value="Transfer Bank / e-Wallet" checked class="text-emerald-600">
+            <label class="flex items-center justify-center gap-1 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
+              <input type="radio" name="paymentMethod" value="COD (Bayar Saat Sembako Tiba)" checked class="text-emerald-600">
+              <span>📦 COD</span>
+            </label>
+            <label class="flex items-center justify-center gap-1 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
+              <input type="radio" name="paymentMethod" value="QRIS / Transfer Bank" class="text-emerald-600">
               <span>💳 Transfer</span>
             </label>
-            <label class="flex items-center justify-center gap-1.5 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
+            <label class="flex items-center justify-center gap-1 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
               <input type="radio" name="paymentMethod" value="Tunai / Cash" class="text-emerald-600">
-              <span>💵 Cash</span>
-            </label>
-            <label class="flex items-center justify-center gap-1.5 p-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer hover:border-emerald-500 transition-all text-center">
-              <input type="radio" name="paymentMethod" value="COD (Bayar di Tempat)" class="text-emerald-600">
-              <span>📦 COD</span>
+              <span>💵 Tunai</span>
             </label>
           </div>
         </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold text-slate-700">Informasi Pemesan:</label>
-            <label class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 cursor-pointer">
+            <label class="block text-xs font-bold text-slate-700">Nama &amp; Alamat Pengantaran:</label>
+            <label id="dropshipToggleWrap" class="hidden inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 cursor-pointer">
               <input type="checkbox" id="dropshipToggle" onchange="toggleDropshipFields()" class="rounded text-indigo-600">
               <span>📦 Kirim sebagai Dropshipper</span>
             </label>
           </div>
-          <input type="text" id="customerName" placeholder="Nama Lengkap Penerima" 
+          <input type="text" id="customerName" placeholder="Nama Ibu / Bapak Penerima" 
             class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <textarea id="customerAddress" rows="2" placeholder="Alamat Pengiriman / No. Meja / Catatan khusus"
+          <textarea id="customerAddress" rows="2" placeholder="Alamat Lengkap &amp; Patokan Rumah (Contoh: Jl. Melati Blok B No. 4, pagar hitam dekat masjid)"
             class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
 
           <!-- KOLOM KHUSUS DROPSHIPPER -->
@@ -1402,10 +1453,14 @@
           </div>
           <div id="cartDiscountSummaryRow" class="hidden flex items-center justify-between text-xs text-rose-600 font-bold">
             <span>Potongan Kupon Promo:</span>
-            <b id="cartPromoDiscountText">-Rp 0</b>
+            <b id="cartDiscountText">-Rp 0</b>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold text-slate-600">Total Tagihan:</span>
+          <div id="cartDeliveryFeeRow" class="flex items-center justify-between text-xs text-slate-600">
+            <span>Ongkos Antar:</span>
+            <b id="cartDeliveryFeeText" class="text-emerald-700">GRATIS</b>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-200/80">
+            <span class="text-sm font-semibold text-slate-700">Total Bayar:</span>
             <span id="cartModalTotalPrice" class="text-xl font-black text-emerald-700">Rp 0</span>
           </div>
         </div>
@@ -1967,23 +2022,186 @@
       }
     }
 
+    // Paket Katalog Awal Sembako Online Rumahan + Paket Hemat Dapur
+    const SEMBAKO_STARTER_PRODUCTS = [
+      {
+        id: 'sembako_pkt_1',
+        name: 'Paket Sembako Hemat Keluarga (Beras 5kg + Minyak 1L + Gula 1kg)',
+        category: 'Paket Hemat',
+        price: 105000,
+        stock: 15,
+        weight: 7000,
+        isBestSeller: true,
+        isBundle: true,
+        image: '',
+        desc: 'Paket komplit kebutuhan pokok dapur: Beras Pulen 5 Kg + Minyak Goreng Pouch 1 Liter + Gula Pasir 1 Kg. Otomatis GRATIS ANTAR ke rumah!'
+      },
+      {
+        id: 'sembako_pkt_2',
+        name: 'Paket Dapur Siap Masak (Minyak 2L + Telur 1kg + Terigu 1kg + Kecap)',
+        category: 'Paket Hemat',
+        price: 84000,
+        stock: 15,
+        weight: 4500,
+        isBestSeller: true,
+        isBundle: true,
+        image: '',
+        desc: 'Isi paket: Minyak Goreng 2 Liter + Telur Ayam Segar 1 Kg (~16 btr) + Tepung Terigu 1 Kg + Kecap Manis Pouch. Otomatis GRATIS ANTAR!'
+      },
+      {
+        id: 'sembako_pkt_3',
+        name: 'Paket Stok Harian (Mie Goreng 10 bks + Telur 1/2 kg + Kopi 1 Renceng)',
+        category: 'Paket Hemat',
+        price: 59000,
+        stock: 20,
+        weight: 1800,
+        isBundle: true,
+        image: '',
+        desc: 'Praktis untuk stok di rumah: 10 bungkus Mie Instan Goreng + Telur Ayam 1/2 Kg + Kopi Sachet 1 Renceng (10 sch).'
+      },
+      {
+        id: 'sembako_1',
+        name: 'Beras Pulen Pilihan 5 Kg (Karung Kemasan)',
+        category: 'Beras & Minyak',
+        price: 73000,
+        wholesaleMin: 2,
+        wholesalePrice: 71500,
+        stock: 25,
+        weight: 5000,
+        isBestSeller: true,
+        image: '',
+        desc: 'Beras putih bersih, pulen, tidak berbau dan bebas kutu. Beli minimal 2 karung otomatis dapat harga grosir!'
+      },
+      {
+        id: 'sembako_2',
+        name: 'Minyak Goreng Sawit Pouch 2 Liter',
+        category: 'Beras & Minyak',
+        price: 35500,
+        wholesaleMin: 3,
+        wholesalePrice: 34500,
+        stock: 30,
+        weight: 2000,
+        isBestSeller: true,
+        image: '',
+        desc: 'Minyak goreng jernih kemasan pouch 2 liter bermerek resmi, hemat untuk masak harian keluarga.'
+      },
+      {
+        id: 'sembako_3',
+        name: 'Minyak Goreng Sawit Pouch 1 Liter',
+        category: 'Beras & Minyak',
+        price: 18500,
+        stock: 30,
+        weight: 1000,
+        image: '',
+        desc: 'Kemasan praktis pouch 1 liter minyak goreng jernih berkualitas.'
+      },
+      {
+        id: 'sembako_4',
+        name: 'Telur Ayam Ras Segar 1 Rak (Isi 30 Butir)',
+        category: 'Telur & Gula',
+        price: 54000,
+        stock: 20,
+        weight: 1900,
+        isBestSeller: true,
+        image: '',
+        desc: 'Telur ayam segar pilihan langsung dari peternak, cangkang bersih dan utuh diantar hati-hati sampai rumah.'
+      },
+      {
+        id: 'sembako_5',
+        name: 'Telur Ayam Ras Segar 1 Kg (~16 Butir)',
+        category: 'Telur & Gula',
+        price: 29500,
+        stock: 25,
+        weight: 1000,
+        image: '',
+        desc: 'Telur ayam segar timbangan pas 1 kilogram, dikemas aman anti pecah.'
+      },
+      {
+        id: 'sembako_6',
+        name: 'Gula Pasir Kristal Putih 1 Kg',
+        category: 'Telur & Gula',
+        price: 18000,
+        stock: 35,
+        weight: 1000,
+        image: '',
+        desc: 'Gula pasir putih bersih dan manis alami kemasan 1 kg.'
+      },
+      {
+        id: 'sembako_7',
+        name: 'Mie Instan Goreng (1 Dus Isi 40 Bungkus)',
+        category: 'Mie & Dapur',
+        price: 118000,
+        stock: 12,
+        weight: 3400,
+        variants: 'Mie Goreng, Mie Kuah Soto, Mie Ayam Bawang',
+        image: '',
+        desc: 'Stok hemat 1 dus utuh isi 40 bungkus. Otomatis memenuhi syarat Gratis Antar ke rumah!'
+      },
+      {
+        id: 'sembako_8',
+        name: 'Tepung Terigu Segitiga Biru 1 Kg',
+        category: 'Mie & Dapur',
+        price: 13500,
+        stock: 25,
+        weight: 1000,
+        image: '',
+        desc: 'Tepung terigu serbaguna kemasan pabrik 1 kg untuk gorengan & kue.'
+      },
+      {
+        id: 'sembako_9',
+        name: 'Sabun Cuci Piring Jeruk Nipis Pouch 680ml',
+        category: 'Kebutuhan Rumah',
+        price: 13000,
+        stock: 25,
+        weight: 700,
+        image: '',
+        desc: 'Ampuh angkat lemak dapur, hemat dan wangi segar jeruk nipis.'
+      }
+    ];
+
+    async function applySembakoOnlineStarterPack() {
+      if (!currentStore) return;
+      if (!confirm('Muat Katalog Awal Sembako Online (12 produk sembako + 3 Paket Hemat Dapur + aturan Gratis Antar Rp 75.000 & Kloter Pagi/Sore)?\n\nDaftar produk saat ini akan diganti dengan paket sembako siap jual (bisa Anda edit harga & fotonya kapan saja).')) {
+        return;
+      }
+      currentStore.nicheKey = 'sembako';
+      currentStore.themeGrad = 'from-emerald-800 to-teal-900';
+      currentStore.nicheInfo = {
+        theme: { bannerGrad: 'from-emerald-800 to-teal-900', avatar: '🛒' }
+      };
+      currentStore.freeOngkirMin = 75000;
+      currentStore.localDeliveryFee = 5000;
+      currentStore.morningSlot = '08.00 - 11.00';
+      currentStore.afternoonSlot = '16.00 - 18.00';
+      currentStore.announcement = '🛵 Pesan Sembako dari Rumah! Antar Kloter Pagi (08.00) & Sore (16.00) • GRATIS ANTAR Min. Belanja Rp 75.000 • Bisa Bayar COD!';
+      currentStore.products = JSON.parse(JSON.stringify(SEMBAKO_STARTER_PRODUCTS));
+      activeCategoryFilter = 'ALL';
+      persistStoreData();
+      renderStore();
+      await manualSyncCatalogToCloud();
+      showToast('✅ Katalog Sembako Online + Paket Hemat + Kloter Antar berhasil diaktifkan!');
+    }
+
     // Data bawaan untuk toko milik Owner sendiri -> Aktif Selamanya
     const builtInStores = {
       'toko-humaira': {
-        name: 'Toko Humaira',
+        name: 'Ahaku Sembako',
         phone: '6282299777924',
         location: 'Makassar',
         pin: '@Adiba05',
         exp: '20991231',
         sig: generateLicenseSignature('6282299777924', '20991231'),
-        payments: ['QRIS', 'Transfer Bank', 'Tunai / COD'],
-        nicheKey: 'fashion',
+        payments: ['COD', 'QRIS', 'Transfer Bank'],
+        freeOngkirMin: 75000,
+        localDeliveryFee: 5000,
+        morningSlot: '08.00 - 11.00',
+        afternoonSlot: '16.00 - 18.00',
+        announcement: '🛵 Pesan Sembako dari Rumah! Antar Kloter Pagi (08.00) & Sore (16.00) • GRATIS ANTAR Min. Belanja Rp 75.000 • Bisa Bayar COD!',
+        nicheKey: 'sembako',
         nicheInfo: {
-          theme: { bannerGrad: 'from-emerald-800 to-teal-900', avatar: '🛍️' }
+          theme: { bannerGrad: 'from-emerald-800 to-teal-900', avatar: '🛒' }
         },
-        products: [
-          { id: 'prod_1', name: 'Produk Unggulan Toko Humaira', price: 55000, image: '', desc: 'Produk pilihan berkualitas tinggi dari Toko Humaira, siap pesan langsung via WhatsApp.' }
-        ]
+        products: SEMBAKO_STARTER_PRODUCTS
       },
       'jbgold': {
         name: 'JBGold',
@@ -3475,7 +3693,18 @@
         document.getElementById('settingsPromoAmount').value = currentStore.promoAmount ? Number(currentStore.promoAmount).toLocaleString('id-ID') : '';
       }
       if (document.getElementById('settingsFreeOngkirMin')) {
-        document.getElementById('settingsFreeOngkirMin').value = currentStore.freeOngkirMin ? Number(currentStore.freeOngkirMin).toLocaleString('id-ID') : '';
+        const foMin = currentStore.freeOngkirMin !== undefined ? currentStore.freeOngkirMin : 75000;
+        document.getElementById('settingsFreeOngkirMin').value = foMin ? Number(foMin).toLocaleString('id-ID') : '';
+      }
+      if (document.getElementById('settingsLocalDeliveryFee')) {
+        const locFee = currentStore.localDeliveryFee !== undefined ? currentStore.localDeliveryFee : 5000;
+        document.getElementById('settingsLocalDeliveryFee').value = locFee ? Number(locFee).toLocaleString('id-ID') : '';
+      }
+      if (document.getElementById('settingsMorningSlot')) {
+        document.getElementById('settingsMorningSlot').value = currentStore.morningSlot || '08.00 - 11.00';
+      }
+      if (document.getElementById('settingsAfternoonSlot')) {
+        document.getElementById('settingsAfternoonSlot').value = currentStore.afternoonSlot || '16.00 - 18.00';
       }
 
       pendingTestimonials = Array.isArray(currentStore.testimonials) ? [...currentStore.testimonials] : [];
@@ -3707,6 +3936,10 @@
       currentStore.promoAmount = parseInt(rawPromoAmt, 10) || 0;
       const rawFreeOngkir = String(document.getElementById('settingsFreeOngkirMin')?.value || '').replace(/\D/g, '');
       currentStore.freeOngkirMin = parseInt(rawFreeOngkir, 10) || 0;
+      const rawLocalFee = String(document.getElementById('settingsLocalDeliveryFee')?.value || '').replace(/\D/g, '');
+      currentStore.localDeliveryFee = parseInt(rawLocalFee, 10) || 0;
+      currentStore.morningSlot = (document.getElementById('settingsMorningSlot')?.value || '').trim() || '08.00 - 11.00';
+      currentStore.afternoonSlot = (document.getElementById('settingsAfternoonSlot')?.value || '').trim() || '16.00 - 18.00';
       currentStore.testimonials = pendingTestimonials.slice(0, 3);
 
       if (newSlug !== oldSlug && !builtInStores[oldSlug]) {
@@ -4970,6 +5203,16 @@ Cobain bikin katalog tokomu di sini:
       }
     }
 
+    function getActiveShippingComputation(subtotalPrice) {
+      const selectedDelivery = document.querySelector('input[name="deliveryMethod"]:checked')?.value || '';
+      const isPickup = selectedDelivery.toLowerCase().includes('ambil sendiri');
+      const minFreeOngkir = currentStore?.freeOngkirMin !== undefined ? (parseInt(currentStore.freeOngkirMin, 10) || 0) : 75000;
+      const baseLocalFee = currentStore?.localDeliveryFee !== undefined ? (parseInt(currentStore.localDeliveryFee, 10) || 0) : 5000;
+      const gotFreeOngkir = isPickup || (minFreeOngkir > 0 && subtotalPrice >= minFreeOngkir) || (minFreeOngkir === 0 && baseLocalFee === 0);
+      const deliveryFee = gotFreeOngkir ? 0 : baseLocalFee;
+      return { isPickup, minFreeOngkir, baseLocalFee, gotFreeOngkir, deliveryFee };
+    }
+
     function updateCartDisplay() {
       let totalQty = 0;
       let subtotalPrice = 0;
@@ -4993,11 +5236,28 @@ Cobain bikin katalog tokomu di sini:
         appliedPromoDiscount = Math.min(storePromoAmt, subtotalPrice);
       }
 
-      const finalTotalPrice = Math.max(0, subtotalPrice - appliedPromoDiscount);
+      const ship = getActiveShippingComputation(subtotalPrice);
+      const effectiveDeliveryFee = totalQty > 0 ? ship.deliveryFee : 0;
+      const finalTotalPrice = Math.max(0, subtotalPrice - appliedPromoDiscount) + effectiveDeliveryFee;
 
       document.getElementById('cartBadgeCount').innerText = totalQty;
-      document.getElementById('cartBadgeTotal').innerText = formatRupiah(finalTotalPrice);
+      document.getElementById('cartBadgeTotal').innerText = formatRupiah(Math.max(0, subtotalPrice - appliedPromoDiscount));
       document.getElementById('cartModalTotalPrice').innerText = formatRupiah(finalTotalPrice);
+
+      const feeRow = document.getElementById('cartDeliveryFeeRow');
+      const feeText = document.getElementById('cartDeliveryFeeText');
+      if (feeRow && feeText) {
+        if (ship.isPickup) {
+          feeText.className = 'text-emerald-700 font-extrabold';
+          feeText.innerText = 'GRATIS (Ambil di Rumah)';
+        } else if (effectiveDeliveryFee === 0) {
+          feeText.className = 'text-emerald-700 font-extrabold';
+          feeText.innerText = 'GRATIS ANTAR 🎉';
+        } else {
+          feeText.className = 'text-slate-800 font-bold';
+          feeText.innerText = '+' + formatRupiah(effectiveDeliveryFee);
+        }
+      }
 
       // #26: Ringkasan Estimasi Berat
       const weightRow = document.getElementById('cartWeightSummaryRow');
@@ -5025,21 +5285,25 @@ Cobain bikin katalog tokomu di sini:
         }
       }
 
-      // #17: Progress Bar Gratis Ongkir / Hadiah
+      // #17: Progress Bar Gratis Antar Sembako
       const foBox = document.getElementById('freeOngkirProgressBox');
       const foText = document.getElementById('freeOngkirText');
       const foBar = document.getElementById('freeOngkirBar');
-      const minFreeOngkir = parseInt(currentStore?.freeOngkirMin, 10) || 0;
       if (foBox && foText && foBar) {
-        if (minFreeOngkir > 0 && totalQty > 0) {
+        if (totalQty > 0 && (ship.minFreeOngkir > 0 || ship.isPickup)) {
           foBox.classList.remove('hidden');
-          const pct = Math.min(100, Math.round((subtotalPrice / minFreeOngkir) * 100));
-          foBar.style.width = `${pct}%`;
-          if (subtotalPrice >= minFreeOngkir) {
-            foText.innerHTML = `🎉 <b>Selamat!</b> Belanjaanmu dapat <b>Gratis Ongkir / Bonus Spesial Toko!</b>`;
+          if (ship.isPickup) {
+            foBar.style.width = '100%';
+            foText.innerHTML = `🏠 <b>Ambil Sendiri di Rumah</b> — Bebas ongkos antar (<b>Rp 0</b>)!`;
+          } else if (subtotalPrice >= ship.minFreeOngkir) {
+            foBar.style.width = '100%';
+            foText.innerHTML = `🎉 <b>Selamat!</b> Belanjaan Anda dapat <b>GRATIS ANTAR ke Rumah!</b>`;
           } else {
-            const diff = minFreeOngkir - subtotalPrice;
-            foText.innerHTML = `🚚 Tambah <b>${formatRupiah(diff)}</b> lagi untuk dapat <b>Gratis Ongkir / Bonus!</b>`;
+            const pct = Math.min(100, Math.round((subtotalPrice / ship.minFreeOngkir) * 100));
+            const diff = ship.minFreeOngkir - subtotalPrice;
+            foBar.style.width = `${pct}%`;
+            const feeNote = ship.baseLocalFee > 0 ? ` (Ongkir lokal saat ini ${formatRupiah(ship.baseLocalFee)})` : '';
+            foText.innerHTML = `🛵 Tambah <b>${formatRupiah(diff)}</b> lagi biar <b>GRATIS ANTAR!</b>${feeNote}`;
           }
         } else {
           foBox.classList.add('hidden');
@@ -5095,6 +5359,24 @@ Cobain bikin katalog tokomu di sini:
     }
 
     function openCartModal() {
+      // Sesuaikan label jam kloter antar Pagi & Sore sesuai pengaturan toko
+      const morningTime = currentStore?.morningSlot || '08.00 - 11.00';
+      const afternoonTime = currentStore?.afternoonSlot || '16.00 - 18.00';
+      const rMorning = document.getElementById('radioDeliveryMorning');
+      const lMorning = document.getElementById('labelDeliveryMorning');
+      const rAfternoon = document.getElementById('radioDeliveryAfternoon');
+      const lAfternoon = document.getElementById('labelDeliveryAfternoon');
+      if (rMorning) rMorning.value = `Antar Kloter Pagi (${morningTime})`;
+      if (lMorning) lMorning.innerText = `🌅 Antar Kloter Pagi (${morningTime})`;
+      if (rAfternoon) rAfternoon.value = `Antar Kloter Sore (${afternoonTime})`;
+      if (lAfternoon) lAfternoon.innerText = `🌇 Antar Kloter Sore (${afternoonTime})`;
+
+      const dsWrap = document.getElementById('dropshipToggleWrap');
+      if (dsWrap) {
+        if (STANDALONE_PRIVATE_MODE) dsWrap.classList.add('hidden');
+        else dsWrap.classList.remove('hidden');
+      }
+
       // #21: Auto-Save & Auto-Fill Data Pembeli Setia dari LocalStorage
       try {
         const savedBuyerName = localStorage.getItem('tokokilat_buyer_name');
@@ -5188,9 +5470,17 @@ Cobain bikin katalog tokomu di sini:
       }
 
       const custName = document.getElementById('customerName').value.trim() || 'Pelanggan';
-      const custAddress = document.getElementById('customerAddress').value.trim() || '-';
-      const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked')?.value || 'Diantar Kurir / Ekspedisi';
-      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Transfer Bank / e-Wallet';
+      const rawAddress = document.getElementById('customerAddress').value.trim();
+      const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked')?.value || 'Antar Kloter Pagi (08.00 - 11.00)';
+      const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD (Bayar Saat Sembako Tiba)';
+      const isPickupOrder = deliveryMethod.toLowerCase().includes('ambil sendiri');
+
+      if (!isPickupOrder && !rawAddress) {
+        alert('Mohon isi Alamat Lengkap & Patokan Rumah agar kurir kami mudah mengantar sembako ke rumah Anda!');
+        document.getElementById('customerAddress')?.focus();
+        return;
+      }
+      const custAddress = rawAddress || (isPickupOrder ? 'Ambil Sendiri di Rumah' : '-');
       const isDropship = document.getElementById('dropshipToggle')?.checked;
       const dropshipSender = document.getElementById('dropshipSenderName')?.value.trim() || '';
       const dropshipPhone = document.getElementById('dropshipSenderPhone')?.value.trim() || '';
@@ -5235,9 +5525,9 @@ Cobain bikin katalog tokomu di sini:
         return;
       }
 
-      const finalGrandTotal = Math.max(0, subtotalPrice - appliedPromoDiscount);
-      const minFreeOngkir = parseInt(currentStore?.freeOngkirMin, 10) || 0;
-      const gotFreeOngkir = minFreeOngkir > 0 && subtotalPrice >= minFreeOngkir;
+      const ship = getActiveShippingComputation(subtotalPrice);
+      const deliveryFee = ship.deliveryFee;
+      const finalGrandTotal = Math.max(0, subtotalPrice - appliedPromoDiscount) + deliveryFee;
 
       // #11: Catat pesanan ke riwayat pesanan toko di Firebase
       if (!Array.isArray(currentStore.orders)) currentStore.orders = [];
@@ -5252,6 +5542,7 @@ Cobain bikin katalog tokomu di sini:
         items: orderItemsRecord,
         discount: appliedPromoDiscount,
         promoCode: appliedPromoCodeStr,
+        deliveryFee: deliveryFee,
         total: finalGrandTotal,
         stockDeducted: false
       });
@@ -5259,7 +5550,7 @@ Cobain bikin katalog tokomu di sini:
       const orderBadge = document.getElementById('ownerOrderCountBadge');
       if (orderBadge) orderBadge.innerText = currentStore.orders.length;
 
-      let extraSummaryLines = '';
+      let extraSummaryLines = `🧾 *Subtotal Barang:* ${formatRupiah(subtotalPrice)}\n`;
       if (totalWeightGrams > 0) {
         const wStr = totalWeightGrams >= 1000 ? `${(totalWeightGrams / 1000).toFixed(2)} kg` : `${totalWeightGrams} gram`;
         extraSummaryLines += `⚖️ *Estimasi Berat:* ${wStr}\n`;
@@ -5267,8 +5558,12 @@ Cobain bikin katalog tokomu di sini:
       if (appliedPromoDiscount > 0) {
         extraSummaryLines += `🎟️ *Voucher (${appliedPromoCodeStr}):* -${formatRupiah(appliedPromoDiscount)}\n`;
       }
-      if (gotFreeOngkir) {
-        extraSummaryLines += `🎁 *Bonus:* Memenuhi Syarat Gratis Ongkir / Hadiah Toko!\n`;
+      if (ship.isPickup) {
+        extraSummaryLines += `🏠 *Ongkos Antar:* Rp 0 (Ambil Sendiri di Rumah)\n`;
+      } else if (deliveryFee === 0) {
+        extraSummaryLines += `🛵 *Ongkos Antar:* *GRATIS ANTAR* 🎉\n`;
+      } else {
+        extraSummaryLines += `🛵 *Ongkos Antar Lokal:* +${formatRupiah(deliveryFee)}\n`;
       }
 
       const dropshipLines = (isDropship && dropshipSender)
