@@ -38,6 +38,45 @@
     </div>
   </header>
 
+  <!-- HEADER ATAS KHUSUS PEMILIK TOKO (MODEL TEMANUSAHA — HANYA MUNCUL SAAT LOGIN OWNER) -->
+  <header id="adminOwnerTopHeader" class="hidden sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Hamburger Menu Button (Garis Tiga) -->
+        <button onclick="toggleOwnerMenuDropdown()" id="btnOwnerMenuToggle" title="Buka Menu" class="p-2 -ml-1 text-slate-800 hover:text-emerald-700 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none flex items-center justify-center cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div id="ownerHeaderLogo" onclick="toggleOwnerMenuDropdown()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 font-extrabold text-xl shrink-0 cursor-pointer overflow-hidden">
+          👑
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 id="ownerHeaderTitle" onclick="toggleOwnerMenuDropdown()" class="text-base sm:text-lg font-bold text-slate-900 leading-tight cursor-pointer">Ahaku Store</h1>
+            <button onclick="toggleOwnerMenuDropdown()" class="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition-colors cursor-pointer">
+              <span>🛍️ Kelola Katalog</span>
+              <span class="text-[9px] text-emerald-600">▾</span>
+            </button>
+          </div>
+          <p id="ownerHeaderSubtitle" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate max-w-[180px] sm:max-w-none">Ahaku Store • Super Admin System</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <div id="ownerHeaderSubPill" class="hidden sm:flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-[11px] font-bold shadow-xs">
+          <span>👑</span>
+          <span id="ownerHeaderSubText">Aktif Selamanya</span>
+        </div>
+        <div onclick="openOrdersAndStatsModal()" title="Pesanan Masuk dari WhatsApp" class="flex flex-col items-end px-3 py-1 bg-slate-100 hover:bg-slate-200/70 rounded-lg border border-slate-200 cursor-pointer transition-colors">
+          <span class="text-[10px] text-slate-500 uppercase tracking-wide font-medium">Pesanan WA</span>
+          <span id="ownerHeaderOrdersCount" class="text-xs font-bold text-emerald-700">0 Order</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:py-8">
 
@@ -227,89 +266,166 @@
     <!-- ============================================== -->
     <div id="storeView" class="hidden">
       
-      <!-- PANEL PEMILIK TOKO DI SAMPING KIRI (SIDE DRAWER + TOMBOL TAB SAMPING) -->
+      <!-- SIDE DRAWER MENU PEMILIK TOKO (MODEL TEMANUSAHA) -->
       <div id="adminActionBar" class="hidden">
-        <!-- Tombol Tab Melayang Menempel di Pinggir Kiri Layar -->
-        <button onclick="toggleOwnerMenuDropdown()" id="btnOwnerMenuToggle" title="Buka Panel Pemilik Toko"
-          class="fixed left-0 top-24 z-40 bg-slate-900 hover:bg-slate-800 text-white border border-l-0 border-slate-700 rounded-r-2xl pl-2.5 pr-3.5 py-3 shadow-xl flex items-center gap-2 transition-all group">
-          <div class="w-8 h-8 rounded-xl bg-emerald-600 group-hover:bg-emerald-500 flex items-center justify-center text-white shadow">
-            <i id="iconOwnerMenuToggle" data-lucide="panel-left-open" class="w-4 h-4"></i>
-          </div>
-          <div class="text-left leading-tight hidden sm:block">
-            <div class="text-[11px] font-extrabold text-white">Panel</div>
-            <div class="text-[9px] font-semibold text-emerald-400">Admin</div>
-          </div>
-        </button>
+        <!-- Backdrop Gelap -->
+        <div id="ownerDrawerBackdrop" onclick="closeOwnerMenuDropdown()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm cursor-pointer"></div>
 
-        <!-- Latar Gelap saat Side Drawer Terbuka -->
-        <div id="ownerDrawerBackdrop" onclick="closeOwnerMenuDropdown()" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs transition-opacity"></div>
-
-        <!-- Panel Samping Kiri (Slide-Out Side Drawer) -->
-        <aside id="ownerDropdownMenu" class="hidden fixed inset-y-0 left-0 z-50 w-80 max-w-[86vw] bg-slate-900 text-slate-50 shadow-2xl border-r border-slate-800 flex flex-col justify-between p-5 overflow-y-auto">
-          <div class="space-y-4">
-            <!-- Header Panel Samping -->
-            <div class="flex items-start justify-between gap-2 pb-4 border-b border-slate-800">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow flex-shrink-0">
-                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+        <!-- Sliding Drawer Putih dengan Header Emerald-Teal Persis TemanUsaha -->
+        <aside id="ownerDropdownMenu" class="hidden fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col justify-between border-r border-slate-200 h-full overflow-hidden">
+          <!-- Drawer Header -->
+          <div class="p-5 border-b border-slate-100 bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2.5 min-w-0">
+                <div id="drawerOwnerLogo" class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-extrabold text-2xl shadow-inner shrink-0 overflow-hidden">
+                  👑
                 </div>
-                <div class="min-w-0 space-y-1">
-                  <h3 class="font-extrabold text-sm text-white truncate">Panel Pemilik Toko</h3>
-                  <span id="ownerExpiryBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                    ⏳ Aktif s/d: -
-                  </span>
+                <div class="min-w-0">
+                  <h2 id="drawerOwnerTitle" class="font-extrabold text-base leading-tight truncate">Ahaku Store</h2>
+                  <span id="drawerOwnerSubtitle" class="text-[10px] text-emerald-200 font-medium block truncate">Katalog Resmi Order WhatsApp</span>
                 </div>
               </div>
-              <button onclick="closeOwnerMenuDropdown()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center flex-shrink-0">
-                <i data-lucide="x" class="w-4 h-4"></i>
+              <button onclick="closeOwnerMenuDropdown()" title="Tutup Menu" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
+            <!-- Store Info Pill -->
+            <div class="bg-white/10 backdrop-blur rounded-xl p-2.5 border border-white/10 text-xs flex items-center justify-between">
+              <div>
+                <div class="text-[10px] text-emerald-200">Status Katalog:</div>
+                <div id="ownerExpiryBadge" class="font-bold text-amber-300 text-[11px]">Aktif Selamanya</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[9px] uppercase tracking-wider text-emerald-200">Total Produk</div>
+                <div id="drawerOwnerProductCount" class="font-extrabold text-white text-xs">0 Barang</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drawer Navigation Links -->
+          <nav class="flex-1 overflow-y-auto p-3 space-y-1.5 text-xs font-semibold">
             <!-- BANNER PERINGATAN JIKA FIREBASE RULES TERKUNCI (401/403) -->
-            <div id="firebaseLockedAlertBar" class="hidden p-3 rounded-xl bg-rose-600 text-white text-xs space-y-1.5 border border-rose-400">
-              <div class="font-extrabold flex items-center gap-1.5">
-                <span>⚠️</span>
-                <span>Database Cloud Firebase Terkunci!</span>
-              </div>
-              <div class="text-[11px] text-rose-100 leading-relaxed">
-                Buka <a href="https://console.firebase.google.com/project/tokokilatumkm/database/tokokilatumkm-default-rtdb/rules" target="_blank" class="underline font-extrabold text-amber-200">Halaman Rules Firebase Ini</a>, ubah <b>.read</b> &amp; <b>.write</b> menjadi <b>true</b>, klik <b>Publish</b>, lalu klik <b>Sinkronkan Produk ke Pembeli</b>.
+            <div id="firebaseLockedAlertBar" class="hidden mb-2 p-3 rounded-xl bg-rose-600 text-white text-xs space-y-1 border border-rose-400">
+              <div class="font-extrabold">⚠️ Database Cloud Firebase Terkunci!</div>
+              <div class="text-[11px] text-rose-100 leading-relaxed font-normal">
+                Buka <a href="https://console.firebase.google.com/project/tokokilatumkm/database/tokokilatumkm-default-rtdb/rules" target="_blank" class="underline font-extrabold text-amber-200">Rules Firebase Ini</a>, ubah <b>.read</b> &amp; <b>.write</b> jadi <b>true</b> lalu klik <b>Publish</b>.
               </div>
             </div>
 
-            <!-- Daftar Menu Samping -->
-            <div class="space-y-2.5">
-              <button onclick="openSuperAdminDashboardDirect(); closeOwnerMenuDropdown();" id="btnSuperAdminPanel" class="hidden w-full px-4 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-extrabold text-xs rounded-xl border border-amber-300 shadow-md flex items-center justify-between transition-all">
-                <span class="flex items-center gap-2.5"><i data-lucide="crown" class="w-4 h-4"></i> Super Admin Dashboard</span>
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-              </button>
-              <button onclick="openOrdersAndStatsModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 flex items-center justify-between transition-all">
-                <span class="flex items-center gap-2.5"><i data-lucide="clipboard-list" class="w-4 h-4 text-teal-400"></i> Pesanan &amp; Struk (<span id="ownerOrderCountBadge">0</span>)</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-              </button>
-              <button onclick="openStoreSettingsModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 flex items-center justify-between transition-all">
-                <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 text-sky-400"></i> Pengaturan Toko</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-              </button>
-              <button id="btnRenewMenu" onclick="openRenewLicenseModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs rounded-xl border border-slate-700 flex items-center justify-between transition-all">
-                <span class="flex items-center gap-2.5"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i> Pilih Paket &amp; Perpanjang</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-              </button>
-              <button onclick="manualSyncCatalogToCloud(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-bold text-xs rounded-xl border border-indigo-400/30 flex items-center justify-between transition-all">
-                <span class="flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-300"></i> Sinkronkan Produk ke Pembeli</span>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-indigo-300"></i>
-              </button>
-              <button onclick="openShareModal(); closeOwnerMenuDropdown();" class="w-full px-4 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs rounded-xl shadow flex items-center justify-between transition-all">
-                <span class="flex items-center gap-2.5"><i data-lucide="share-2" class="w-4 h-4"></i> Bagikan Link, QR &amp; Promosi</span>
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
+            <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold">Menu Utama Katalog</div>
 
-          <!-- Tombol Keluar di Bagian Bawah Drawer Samping -->
-          <div class="pt-4 mt-4 border-t border-slate-800">
-            <button onclick="logoutFromStore()" class="w-full px-4 py-3 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold text-xs rounded-xl border border-rose-500/30 flex items-center justify-between transition-all">
-              <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4 text-rose-400"></i> Keluar dari Toko</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400"></i>
+            <button onclick="closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/60 shadow-xs">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">🛍️</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-800">Etalase Katalog Toko</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Lihat &amp; edit barang langsung di layar</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+            </button>
+
+            <button onclick="openProductModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">➕</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-700">Tambah Barang Baru</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Upload foto produk, harga &amp; stok</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+            </button>
+
+            <button onclick="openBulkEditModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">⚡</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-700">Edit Harga &amp; Stok Cepat</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Ubah semua barang dalam 1 layar</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+            </button>
+
+            <button onclick="openOrdersAndStatsModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">📋</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-700">Pesanan Masuk &amp; Struk</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Riwayat checkout WA &amp; unduh nota</div>
+                </div>
+              </div>
+              <div class="flex items-center space-x-1.5">
+                <span id="ownerOrderCountBadge" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">0</span>
+                <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+              </div>
+            </button>
+
+            <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-400 font-bold">Sinkronisasi &amp; Promosi</div>
+
+            <button onclick="manualSyncCatalogToCloud(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">🔄</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-700">Sinkronkan ke Pembeli</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Perbarui katalog di semua HP pembeli</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+            </button>
+
+            <button onclick="openShareModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">📢</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-700">Bagikan Link, QR &amp; Status WA</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Salin link toko &amp; teks promosi harian</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+            </button>
+
+            <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-400 font-bold">Pengaturan</div>
+
+            <button id="btnRenewMenu" onclick="openRenewLicenseModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-amber-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">💳</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-amber-800">Perpanjang Masa Aktif</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Pilih paket sewa aplikasi</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-amber-600">›</span>
+            </button>
+
+            <button onclick="openStoreSettingsModal(); closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group hover:bg-slate-50 text-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-lg">⚙️</span>
+                <div>
+                  <div class="font-bold text-slate-900 group-hover:text-emerald-700">Pengaturan Toko &amp; Akun</div>
+                  <div class="text-[10px] text-slate-500 font-normal">Logo, warna banner, rekening &amp; sandi</div>
+                </div>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600">›</span>
+            </button>
+          </nav>
+
+          <!-- Drawer Footer -->
+          <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-2 text-xs shrink-0">
+            <button onclick="logoutFromStore()" class="w-full py-2.5 px-3 rounded-xl border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 text-center font-bold text-xs flex items-center justify-center space-x-1.5 transition-colors">
+              <span>🚪</span>
+              <span>Keluar Toko</span>
+            </button>
+
+            <button onclick="openSuperAdminDashboardDirect(); closeOwnerMenuDropdown();" id="btnSuperAdminPanel" class="hidden w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 font-extrabold text-xs flex items-center justify-between shadow-sm transition-all border border-amber-300">
+              <div class="flex items-center space-x-2">
+                <span class="text-base">👑</span>
+                <span>Super Admin Dashboard</span>
+              </div>
+              <span class="text-[9px] bg-slate-900 text-amber-300 px-2 py-0.5 rounded-full uppercase tracking-wider font-extrabold">Akses Penuh</span>
             </button>
           </div>
         </aside>
@@ -1548,7 +1664,10 @@
         try { localStorage.removeItem('tokokilat_owner_' + slug); } catch (e) {}
       }
       try {
+        const prim = localStorage.getItem('tokokilat_primary_slug');
+        if (prim) localStorage.removeItem('tokokilat_owner_' + prim);
         localStorage.removeItem('tokokilat_superadmin');
+        localStorage.removeItem('tokokilat_owner_' + STANDALONE_DEFAULT_SLUG);
         localStorage.removeItem('tokokilat_owner_jbgold');
         localStorage.removeItem('tokokilat_owner_jbantam');
         localStorage.removeItem('tokokilat_active_store');
@@ -1558,19 +1677,23 @@
       isSuperAdmin = false;
       isEditMode = false;
       cart = {};
+      const prevStoreSnapshot = currentStore;
       currentStore = null;
 
+      document.getElementById('adminOwnerTopHeader')?.classList.add('hidden');
       updateSuperAdminButtons();
       closeOwnerMenuDropdown();
       closeMasterAdminGenerator();
 
       if (STANDALONE_PRIVATE_MODE) {
-        // Mode Mandiri: Tetap tampilkan katalog toko utama sebagai pengunjung biasa (tanpa membuka form generator)
-        const targetSlug = STANDALONE_DEFAULT_SLUG;
-        const savedMain = (() => {
+        // Mode Mandiri: Tetap tampilkan katalog toko aktif sebagai pengunjung biasa (tanpa membuka form generator)
+        const targetSlug = (prevStoreSnapshot && prevStoreSnapshot.name)
+          ? makeSlug(prevStoreSnapshot.name)
+          : (localStorage.getItem('tokokilat_primary_slug') || STANDALONE_DEFAULT_SLUG);
+        const savedMain = prevStoreSnapshot || (() => {
           try { return JSON.parse(localStorage.getItem('tokokilat_store_' + targetSlug)); } catch (e) { return null; }
         })();
-        currentStore = savedMain || builtInStores[targetSlug];
+        currentStore = savedMain || builtInStores[STANDALONE_DEFAULT_SLUG];
         cleanBrowserAddressBar();
         document.getElementById('generatorView').classList.add('hidden');
         renderStore();
@@ -2331,24 +2454,53 @@
       const mainCard = document.getElementById('storefrontMainCard');
       const expBadge = document.getElementById('ownerExpiryBadge');
 
+      const expText = formatYmdIndonesian(currentStore.exp || '20991231');
       if (expBadge) {
-        const expText = formatYmdIndonesian(currentStore.exp || '20991231');
-        expBadge.innerText = expired ? `⚠️ Expired (${expText})` : `⏳ Aktif s/d: ${expText}`;
+        expBadge.innerText = expired ? `⚠️ Expired (${expText})` : expText;
       }
 
+      const ordLen = (currentStore.orders || []).length;
+      const prodLen = (currentStore.products || []).length;
       const orderBadge = document.getElementById('ownerOrderCountBadge');
-      if (orderBadge) {
-        orderBadge.innerText = (currentStore.orders || []).length;
-      }
+      if (orderBadge) orderBadge.innerText = ordLen;
+      const headerOrdersEl = document.getElementById('ownerHeaderOrdersCount');
+      if (headerOrdersEl) headerOrdersEl.innerText = `${ordLen} Order`;
+      const drawerProdEl = document.getElementById('drawerOwnerProductCount');
+      if (drawerProdEl) drawerProdEl.innerText = `${prodLen} Barang`;
 
+      const ownerHeaderTitleEl = document.getElementById('ownerHeaderTitle');
+      if (ownerHeaderTitleEl) ownerHeaderTitleEl.innerText = currentStore.name || 'TokoKu';
+      const drawerOwnerTitleEl = document.getElementById('drawerOwnerTitle');
+      if (drawerOwnerTitleEl) drawerOwnerTitleEl.innerText = currentStore.name || 'TokoKu';
+      const ownerHeaderSubEl = document.getElementById('ownerHeaderSubtitle');
+      if (ownerHeaderSubEl) {
+        ownerHeaderSubEl.innerText = isSuperAdmin
+          ? `${currentStore.name} • Super Admin System`
+          : `${currentStore.name} • ${currentStore.location || 'Indonesia'}`;
+      }
+      const ownerHeaderSubText = document.getElementById('ownerHeaderSubText');
+      if (ownerHeaderSubText) {
+        ownerHeaderSubText.innerText = (String(currentStore.exp) === '20991231' || isSuperAdmin) ? 'Aktif Selamanya' : expText;
+      }
+      const logoContent = (currentStore.logo && currentStore.logo.trim() !== '')
+        ? `<img src="${currentStore.logo}" class="w-full h-full object-cover">`
+        : (isSuperAdmin ? '👑' : (currentStore.nicheInfo?.theme?.avatar || '🏪'));
+      const ownerHeaderLogoEl = document.getElementById('ownerHeaderLogo');
+      if (ownerHeaderLogoEl) ownerHeaderLogoEl.innerHTML = logoContent;
+      const drawerOwnerLogoEl = document.getElementById('drawerOwnerLogo');
+      if (drawerOwnerLogoEl) drawerOwnerLogoEl.innerHTML = logoContent;
+
+      const ownerTopHeader = document.getElementById('adminOwnerTopHeader');
       const adminBar = document.getElementById('adminActionBar');
       const addProdBar = document.getElementById('adminAddProductBar');
       updateSuperAdminButtons();
       if (isOwner) {
+        if (ownerTopHeader) ownerTopHeader.classList.remove('hidden');
         if (adminBar) adminBar.classList.remove('hidden');
         if (addProdBar) addProdBar.classList.remove('hidden');
         isEditMode = true;
       } else {
+        if (ownerTopHeader) ownerTopHeader.classList.add('hidden');
         if (adminBar) adminBar.classList.add('hidden');
         if (addProdBar) addProdBar.classList.add('hidden');
         isEditMode = false;
