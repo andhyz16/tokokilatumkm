@@ -14,6 +14,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased flex flex-col">
@@ -39,11 +41,11 @@
   </header>
 
   <!-- HEADER ATAS KHUSUS PEMILIK TOKO (MODEL TEMANUSAHA — HANYA MUNCUL SAAT LOGIN OWNER) -->
-  <header id="adminOwnerTopHeader" class="hidden sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center space-x-2 sm:space-x-3">
+  <header id="adminOwnerTopHeader" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
         <!-- Hamburger Menu Button (Garis Tiga) -->
-        <button onclick="toggleOwnerMenuDropdown()" id="btnOwnerMenuToggle" title="Buka Menu" class="p-2 -ml-1 text-slate-800 hover:text-emerald-700 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none flex items-center justify-center cursor-pointer">
+        <button onclick="toggleOwnerMenuDropdown()" id="btnOwnerMenuToggle" title="Buka Menu" class="p-2 -ml-2 text-slate-800 hover:text-emerald-700 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none flex items-center justify-center cursor-pointer shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -52,33 +54,33 @@
         <div id="ownerHeaderLogo" onclick="toggleOwnerMenuDropdown()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 font-extrabold text-xl shrink-0 cursor-pointer overflow-hidden">
           👑
         </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <h1 id="ownerHeaderTitle" onclick="toggleOwnerMenuDropdown()" class="text-base sm:text-lg font-bold text-slate-900 leading-tight cursor-pointer">Ahaku Store</h1>
-            <button onclick="toggleOwnerMenuDropdown()" class="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition-colors cursor-pointer">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="ownerHeaderTitle" onclick="toggleOwnerMenuDropdown()" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight cursor-pointer truncate">Ahaku Store</h1>
+            <button onclick="toggleOwnerMenuDropdown()" class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition-colors cursor-pointer whitespace-nowrap">
               <span>🛍️ Kelola Katalog</span>
               <span class="text-[9px] text-emerald-600">▾</span>
             </button>
           </div>
-          <p id="ownerHeaderSubtitle" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate max-w-[180px] sm:max-w-none">Ahaku Store • Super Admin System</p>
+          <p id="ownerHeaderSubtitle" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">Makassar • Panel Pemilik &amp; Super Admin</p>
         </div>
       </div>
 
-      <div class="flex items-center space-x-2">
-        <div id="ownerHeaderSubPill" class="hidden sm:flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-[11px] font-bold shadow-xs">
+      <div class="flex items-center space-x-2 shrink-0">
+        <div id="ownerHeaderSubPill" class="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-bold whitespace-nowrap">
           <span>👑</span>
           <span id="ownerHeaderSubText">Aktif Selamanya</span>
         </div>
-        <div onclick="openOrdersAndStatsModal()" title="Pesanan Masuk dari WhatsApp" class="flex flex-col items-end px-3 py-1 bg-slate-100 hover:bg-slate-200/70 rounded-lg border border-slate-200 cursor-pointer transition-colors">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wide font-medium">Pesanan WA</span>
-          <span id="ownerHeaderOrdersCount" class="text-xs font-bold text-emerald-700">0 Order</span>
+        <div onclick="openOrdersAndStatsModal()" title="Pesanan Masuk dari WhatsApp" class="flex flex-col items-end px-3 py-1 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 cursor-pointer transition-colors whitespace-nowrap">
+          <span class="text-[10px] text-slate-500 uppercase tracking-wide font-semibold">Pesanan WA</span>
+          <span id="ownerHeaderOrdersCount" class="text-xs font-extrabold text-emerald-700">0 Order</span>
         </div>
       </div>
     </div>
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:py-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 md:py-6">
 
     <!-- ============================================== -->
     <!-- VIEW 1: GENERATOR WIZARD (FORM 10 DETIK)       -->
@@ -317,7 +319,7 @@
 
             <div class="px-3 py-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-bold">Menu Utama Katalog</div>
 
-            <button onclick="closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/60 shadow-xs">
+            <button onclick="closeOwnerMenuDropdown();" class="w-full flex items-center justify-between p-3 rounded-xl transition-all text-left group bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/60 shadow-sm">
               <div class="flex items-center space-x-3">
                 <span class="text-lg">🛍️</span>
                 <div>
@@ -497,10 +499,10 @@
       </div>
 
       <!-- THE STOREFRONT CONTAINER -->
-      <div id="storefrontMainCard" class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden max-w-4xl mx-auto">
+      <div id="storefrontMainCard" class="bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden w-full">
         
         <!-- STORE BANNER HEADER -->
-        <div id="storeBanner" class="relative bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-6 md:p-8 transition-colors duration-500">
+        <div id="storeBanner" class="relative bg-gradient-to-r from-emerald-800 to-teal-900 text-white px-5 md:px-7 py-6 md:py-7 transition-colors duration-500">
           <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
               <div id="storeAvatar" onclick="handleSecretAvatarTap()" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white/15 backdrop-blur-md border-2 border-white/30 flex items-center justify-center text-3xl font-extrabold shadow-lg overflow-hidden flex-shrink-0 select-none">
@@ -515,19 +517,19 @@
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> <span id="displayLocation">Indonesia</span>
                   </a>
                 </div>
-                <h2 id="displayStoreName" class="text-2xl md:text-3xl font-black mt-1.5 tracking-tight">Nama Toko</h2>
+                <h2 id="displayStoreName" class="text-2xl md:text-3xl font-black mt-1 tracking-tight">Nama Toko</h2>
               </div>
             </div>
 
             <!-- WA BADGE BUTTON -->
-            <a id="btnDirectWa" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs md:text-sm shadow-md transition-all self-stretch sm:self-auto justify-center">
+            <a id="btnDirectWa" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs md:text-sm shadow-md transition-all self-stretch sm:self-auto justify-center whitespace-nowrap">
               <i data-lucide="phone" class="w-4 h-4 text-emerald-600"></i> Hubungi Penjual
             </a>
           </div>
         </div>
 
         <!-- PITA PENGUMUMAN TOKO & HITUNG MUNDUR PROMO (OPSIONAL) -->
-        <div id="storeAnnouncementBar" class="hidden px-4 md:px-8 py-2.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="storeAnnouncementBar" class="hidden px-5 md:px-7 py-2.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 font-bold text-amber-900">
             <i data-lucide="megaphone" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
             <span id="storeAnnouncementText">Promo Spesial Hari Ini!</span>
@@ -539,36 +541,37 @@
         </div>
 
         <!-- SEARCH & FILTER BAR -->
-        <div class="p-4 md:px-8 border-b border-slate-100 bg-slate-50/50 space-y-3">
-          <div class="flex flex-col md:flex-row items-center justify-between gap-3">
-            <div class="relative w-full md:w-72">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-              <input type="text" id="searchProductInput" oninput="filterProducts()" placeholder="Cari barang / menu..."
-                class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <div class="px-5 md:px-7 py-4 border-b border-slate-100 bg-slate-50/60 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:w-80">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="searchProductInput" oninput="filterProducts()" placeholder="Cari sembako, beras, minyak, paket..."
+                class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
-            <div id="productCountText" class="text-xs text-slate-500 font-semibold self-end md:self-center">
+            <div id="productCountText" class="text-xs text-slate-500 font-semibold self-end sm:self-center whitespace-nowrap">
               Menampilkan produk
             </div>
           </div>
           <!-- FILTER KATEGORI / ETALASE OTOMATIS -->
-          <div id="categoryFilterBar" class="hidden flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+          <div id="categoryFilterBar" class="hidden flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar pt-0.5"></div>
         </div>
 
         <!-- ADD PRODUCT BAR (VISIBLE ONLY FOR OWNER / SELLER) -->
-        <div id="adminAddProductBar" class="hidden p-4 bg-emerald-50/70 border-b border-emerald-200 flex flex-wrap justify-between items-center gap-2">
-          <span class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-            <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i> Tampilan Penjual: Klik kartu barang atau tombol Edit untuk mengubah produk
+        <div id="adminAddProductBar" class="hidden px-5 md:px-7 py-3 bg-emerald-50/80 border-b border-emerald-200/80 flex flex-wrap justify-between items-center gap-3">
+          <span class="text-xs font-bold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="store" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            <span>Mode Kelola Katalog: Klik kartu barang atau tombol <b>Edit</b> untuk mengubah foto, harga &amp; stok</span>
           </span>
-          <div class="flex items-center gap-2">
-            <button onclick="openProductModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang Baru
+          <div class="flex items-center gap-2 ml-auto">
+            <button onclick="openProductModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm whitespace-nowrap transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang
             </button>
           </div>
         </div>
 
         <!-- PRODUCTS GRID -->
-        <div class="p-4 md:p-8">
-          <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div class="p-5 md:p-7 bg-slate-50/30">
+          <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <!-- Dynamically populated products -->
           </div>
         </div>
@@ -2692,9 +2695,10 @@
       if (drawerOwnerTitleEl) drawerOwnerTitleEl.innerText = currentStore.name || 'TokoKu';
       const ownerHeaderSubEl = document.getElementById('ownerHeaderSubtitle');
       if (ownerHeaderSubEl) {
+        const locLabel = currentStore.location || 'Makassar';
         ownerHeaderSubEl.innerText = isSuperAdmin
-          ? `${currentStore.name} • Super Admin System`
-          : `${currentStore.name} • ${currentStore.location || 'Indonesia'}`;
+          ? `${locLabel} • Panel Pemilik & Super Admin`
+          : `${locLabel} • Katalog Resmi Order WA`;
       }
       const ownerHeaderSubText = document.getElementById('ownerHeaderSubText');
       if (ownerHeaderSubText) {
@@ -2799,7 +2803,7 @@
       const banner = document.getElementById('storeBanner');
       const customGrad = currentStore.themeGrad || currentStore.nicheInfo?.theme?.bannerGrad || 'from-emerald-800 to-teal-900';
       if (banner) {
-        banner.className = `relative bg-gradient-to-r ${customGrad} text-white p-6 md:p-8 transition-colors duration-500`;
+        banner.className = `relative bg-gradient-to-r ${customGrad} text-white px-5 md:px-7 py-6 md:py-7 transition-colors duration-500`;
       }
 
       // #9 & #27: Papan Pengumuman berjalan & Countdown Flash Sale
@@ -2908,7 +2912,7 @@
         };
         div.innerHTML = `
           <img src="${imgSrc}" alt="Testimoni ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-          <span class="absolute bottom-2 left-2 bg-slate-900/75 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">✓ Bukti #${idx + 1}</span>
+          <span class="absolute bottom-2 left-2 bg-slate-900/75 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">✓ Bukti #${idx + 1}</span>
         `;
         grid.appendChild(div);
       });
@@ -2936,15 +2940,50 @@
       filterProducts();
     }
 
+    function getProductVisualPlaceholder(p) {
+      const text = `${p.name || ''} ${p.category || ''}`.toLowerCase();
+      if (p.isBundle || text.includes('paket')) {
+        return { emoji: '🎁', bg: 'from-amber-50/90 via-orange-50/60 to-amber-100/50', ring: 'border-amber-200/70' };
+      }
+      if (text.includes('beras')) {
+        return { emoji: '🌾', bg: 'from-emerald-50/90 via-teal-50/60 to-emerald-100/50', ring: 'border-emerald-200/70' };
+      }
+      if (text.includes('minyak')) {
+        return { emoji: '🫗', bg: 'from-yellow-50/90 via-amber-50/60 to-yellow-100/50', ring: 'border-amber-200/70' };
+      }
+      if (text.includes('telur')) {
+        return { emoji: '🥚', bg: 'from-orange-50/90 via-amber-50/50 to-orange-100/40', ring: 'border-orange-200/70' };
+      }
+      if (text.includes('mie') || text.includes('indomie')) {
+        return { emoji: '🍜', bg: 'from-rose-50/80 via-orange-50/50 to-amber-50/60', ring: 'border-rose-200/70' };
+      }
+      if (text.includes('gula') || text.includes('tepung') || text.includes('terigu') || text.includes('garam') || text.includes('kecap') || text.includes('bumbu')) {
+        return { emoji: '🧂', bg: 'from-sky-50/80 via-slate-50 to-indigo-50/50', ring: 'border-sky-200/70' };
+      }
+      if (text.includes('kopi') || text.includes('teh') || text.includes('susu') || text.includes('minum') || text.includes('galon') || text.includes('air')) {
+        return { emoji: '☕', bg: 'from-amber-50/80 via-stone-50 to-orange-50/50', ring: 'border-amber-200/60' };
+      }
+      if (text.includes('sabun') || text.includes('cuci') || text.includes('sunlight') || text.includes('deterjen') || text.includes('rumah tangga') || text.includes('tisu')) {
+        return { emoji: '🧴', bg: 'from-cyan-50/80 via-teal-50/50 to-emerald-50/60', ring: 'border-cyan-200/70' };
+      }
+      if (text.includes('gas') || text.includes('lpg')) {
+        return { emoji: '🔥', bg: 'from-emerald-50/80 via-lime-50/50 to-teal-50/60', ring: 'border-emerald-200/70' };
+      }
+      if (text.includes('emas') || text.includes('antam') || text.includes('cincin') || text.includes('gelang')) {
+        return { emoji: '🪙', bg: 'from-amber-50 via-yellow-50/60 to-amber-100/50', ring: 'border-amber-200/80' };
+      }
+      return { emoji: '🛍️', bg: 'from-slate-50 via-emerald-50/40 to-slate-100/70', ring: 'border-slate-200/80' };
+    }
+
     function renderProductGrid(productsToRender) {
       const grid = document.getElementById('productsGrid');
       grid.innerHTML = '';
 
-      // #1: Urutkan otomatis produk Best Seller (Terlaris) di paling atas
+      // #1: Urutkan otomatis Paket Hemat & Best Seller (Terlaris) di bagian atas
       const sortedProducts = [...productsToRender].sort((a, b) => {
-        const bestA = a.isBestSeller ? 1 : 0;
-        const bestB = b.isBestSeller ? 1 : 0;
-        return bestB - bestA;
+        const scoreA = (a.isBundle ? 2 : 0) + (a.isBestSeller ? 1 : 0);
+        const scoreB = (b.isBundle ? 2 : 0) + (b.isBestSeller ? 1 : 0);
+        return scoreB - scoreA;
       });
 
       document.getElementById('productCountText').innerText = `Menampilkan ${sortedProducts.length} produk`;
@@ -2960,40 +2999,36 @@
         const isOutOfStock = hasStockLimit && stockCount <= 0;
 
         let stockBadgeText = 'Tersedia';
-        let stockBadgeClass = 'bg-white/90 text-slate-700';
+        let stockBadgeClass = 'bg-white/95 text-slate-700 border border-slate-200/80';
         if (hasStockLimit) {
           if (stockCount <= 0) {
             stockBadgeText = 'Stok Habis';
-            stockBadgeClass = 'bg-rose-600 text-white';
+            stockBadgeClass = 'bg-rose-600 text-white border border-rose-600';
           } else {
             stockBadgeText = `Stok: ${stockCount}`;
-            stockBadgeClass = stockCount <= 5 ? 'bg-amber-500 text-slate-950' : 'bg-white/90 text-emerald-800';
+            stockBadgeClass = stockCount <= 5
+              ? 'bg-amber-500 text-slate-950 border border-amber-400'
+              : 'bg-white/95 text-slate-700 border border-slate-200/80';
           }
         }
 
-        const discountBadgeHtml = (disc > 0) ? `
-          <span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shadow-sm">
-            Hemat ${disc}%
-          </span>
-        ` : '';
+        // Satu badge utama di kiri atas agar tidak menumpuk berantakan
+        let primaryLeftBadgeHtml = '';
+        if (disc > 0) {
+          primaryLeftBadgeHtml = `<span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm whitespace-nowrap">Hemat ${disc}%</span>`;
+        } else if (p.isBundle) {
+          primaryLeftBadgeHtml = `<span class="bg-purple-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm whitespace-nowrap">🎁 Paket Hemat</span>`;
+        } else if (p.isPreOrder) {
+          primaryLeftBadgeHtml = `<span class="bg-indigo-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm whitespace-nowrap">⏳ Pre-Order</span>`;
+        } else if (p.isBestSeller) {
+          primaryLeftBadgeHtml = `<span class="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full text-[10px] font-black shadow-sm whitespace-nowrap">🔥 Terlaris</span>`;
+        }
 
-        const bestSellerBadgeHtml = p.isBestSeller ? `
-          <span class="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full text-[10px] font-black shadow-sm">
-            🔥 Terlaris
+        const rightStockBadgeHtml = `
+          <span class="${stockBadgeClass} backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-sm whitespace-nowrap">
+            ${stockBadgeText}
           </span>
-        ` : '';
-
-        const preOrderBadgeHtml = p.isPreOrder ? `
-          <span class="bg-indigo-600 text-white px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm">
-            ⏳ PO
-          </span>
-        ` : '';
-
-        const bundleBadgeHtml = p.isBundle ? `
-          <span class="bg-purple-600 text-white px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm">
-            🎁 Paket Hemat
-          </span>
-        ` : '';
+        `;
 
         // #3: Varian Produk
         const variantList = (p.variants || '').split(',').map(v => v.trim()).filter(Boolean);
@@ -3013,115 +3048,102 @@
         const wMin = parseInt(p.wholesaleMin, 10) || 0;
         const wPrice = parseInt(p.wholesalePrice, 10) || 0;
         const wholesaleHtml = (wMin >= 2 && wPrice > 0) ? `
-          <div class="mt-1.5 inline-block bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">
-            📦 Beli ≥${wMin}: ${formatRupiah(wPrice)}/pcs
+          <div class="mt-2 inline-flex items-center gap-1 bg-blue-50/90 border border-blue-200/80 text-blue-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+            <span>📦 Beli ≥${wMin}: ${formatRupiah(wPrice)}/pcs</span>
           </div>
         ` : '';
 
         const clickAction = isOwner ? `openProductModal('${p.id}')` : `openProductDetailModal('${p.id}')`;
 
         const card = document.createElement('div');
-        card.className = "bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group relative";
+        card.className = "bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-300/80 transition-all flex flex-col group relative";
         
         let imageSectionHtml = '';
         if (hasImage) {
           imageSectionHtml = `
-            <div class="relative h-44 overflow-hidden bg-slate-100 cursor-pointer" onclick="${clickAction}">
+            <div class="relative h-44 overflow-hidden bg-slate-100 cursor-pointer border-b border-slate-100" onclick="${clickAction}">
               <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isOutOfStock ? 'opacity-60 grayscale' : ''}">
-              <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1">
-                ${bestSellerBadgeHtml}
-                <span class="${stockBadgeClass} backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-sm">
-                  ${stockBadgeText}
-                </span>
-                ${discountBadgeHtml}
-                ${preOrderBadgeHtml}
-                ${bundleBadgeHtml}
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+                <div>${primaryLeftBadgeHtml}</div>
+                <div>${rightStockBadgeHtml}</div>
               </div>
             </div>
           `;
         } else {
+          const visual = getProductVisualPlaceholder(p);
           imageSectionHtml = `
-            <div class="relative h-36 bg-gradient-to-br from-slate-50 to-slate-100 border-b border-dashed border-slate-200 flex flex-col items-center justify-center p-4 text-center cursor-pointer hover:bg-emerald-50/50 transition-colors" onclick="${clickAction}">
-              <div class="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-400 mb-1.5 group-hover:scale-110 transition-transform">
-                <i data-lucide="camera" class="w-5 h-5 text-slate-400"></i>
+            <div class="relative h-40 bg-gradient-to-br ${visual.bg} border-b border-slate-100 flex flex-col items-center justify-center p-4 text-center cursor-pointer transition-colors" onclick="${clickAction}">
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+                <div>${primaryLeftBadgeHtml}</div>
+                <div>${rightStockBadgeHtml}</div>
+              </div>
+              <div class="w-14 h-14 mt-2 rounded-2xl bg-white/95 shadow-sm border ${visual.ring} flex items-center justify-center text-3xl group-hover:scale-110 transition-transform select-none">
+                ${visual.emoji}
               </div>
               ${isOwner ? `
-                <span class="text-xs font-bold text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-full">
-                  + Pasang Foto Produk
+                <span class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-white/90 hover:bg-white border border-emerald-200/80 px-2.5 py-0.5 rounded-full shadow-sm">
+                  <i data-lucide="camera" class="w-3 h-3 text-emerald-600"></i> + Foto
                 </span>
-              ` : `
-                <span class="text-[11px] font-semibold text-slate-400">
-                  Klik untuk detail produk
-                </span>
-              `}
-              <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1">
-                ${bestSellerBadgeHtml}
-                <span class="${stockBadgeClass} backdrop-blur-sm px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs">
-                  ${stockBadgeText}
-                </span>
-                ${discountBadgeHtml}
-                ${preOrderBadgeHtml}
-                ${bundleBadgeHtml}
-              </div>
+              ` : ''}
             </div>
           `;
         }
 
         const isWholesaleApplied = (wMin >= 2 && wPrice > 0 && qtyInCart >= wMin);
         const priceSectionHtml = (disc > 0 || isWholesaleApplied) ? `
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-400 line-through font-semibold">${formatRupiah(p.price)}</span>
+              <span class="text-[11px] text-slate-400 line-through font-semibold whitespace-nowrap">${formatRupiah(p.price)}</span>
               ${isWholesaleApplied
-                ? `<span class="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">Grosir</span>`
-                : `<span class="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">-${disc}%</span>`
+                ? `<span class="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded whitespace-nowrap">Grosir</span>`
+                : `<span class="text-[10px] font-extrabold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded whitespace-nowrap">-${disc}%</span>`
               }
             </div>
-            <div class="text-base font-extrabold text-emerald-700">${formatRupiah(finalPrice)}</div>
+            <div class="text-base sm:text-[17px] font-black text-emerald-700 tracking-tight whitespace-nowrap leading-tight mt-0.5">${formatRupiah(finalPrice)}</div>
           </div>
         ` : `
-          <div>
-            <span class="text-[10px] uppercase font-bold text-slate-400">Harga</span>
-            <div class="text-base font-extrabold text-emerald-700">${formatRupiah(finalPrice)}</div>
+          <div class="min-w-0">
+            <span class="block text-[10px] uppercase font-bold text-slate-400 tracking-wide leading-none mb-1">Harga</span>
+            <div class="text-base sm:text-[17px] font-black text-emerald-700 tracking-tight whitespace-nowrap leading-tight">${formatRupiah(finalPrice)}</div>
           </div>
         `;
 
         let actionButtonHtml = '';
         if (isOwner) {
-          // TAMPILAN KHUSUS PENJUAL: Tombol Edit Barang & Hapus langsung di tempat tombol Pesan
+          // TAMPILAN KHUSUS PENJUAL: Tombol Edit & Hapus ringkas 1 baris (tidak terlipat 2 baris)
           actionButtonHtml = `
-            <div class="flex items-center gap-1.5">
-              <button onclick="openProductModal('${p.id}')" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold rounded-xl shadow-sm flex items-center gap-1 transition-all active:scale-95">
-                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Barang
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openProductModal('${p.id}')" class="px-3 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-sm flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
               </button>
-              <button onclick="deleteProduct('${p.id}')" title="Hapus Barang" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl transition-all">
+              <button onclick="deleteProduct('${p.id}')" title="Hapus Barang" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 rounded-xl transition-all shrink-0">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           `;
         } else if (isStoreClosed) {
           actionButtonHtml = `
-            <button disabled class="px-3 py-2 bg-slate-200 text-slate-500 text-[11px] font-bold rounded-xl cursor-not-allowed">
+            <button disabled class="px-3 py-2 bg-slate-200 text-slate-500 text-[11px] font-bold rounded-xl cursor-not-allowed whitespace-nowrap shrink-0">
               Toko Tutup
             </button>
           `;
         } else if (isOutOfStock) {
           actionButtonHtml = `
-            <button disabled class="px-3.5 py-2 bg-slate-200 text-slate-500 text-xs font-bold rounded-xl cursor-not-allowed">
+            <button disabled class="px-3.5 py-2 bg-slate-200 text-slate-500 text-xs font-bold rounded-xl cursor-not-allowed whitespace-nowrap shrink-0">
               Habis
             </button>
           `;
         } else if (qtyInCart > 0) {
           actionButtonHtml = `
-            <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1">
+            <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1 shrink-0">
               <button onclick="removeFromCart('${p.id}')" class="w-6 h-6 rounded-lg bg-white text-emerald-800 font-bold hover:bg-emerald-100 flex items-center justify-center">-</button>
-              <span class="text-xs font-bold text-emerald-900">${qtyInCart}</span>
+              <span class="text-xs font-extrabold text-emerald-900 min-w-[1.25rem] text-center">${qtyInCart}</span>
               <button onclick="addToCart('${p.id}')" class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 flex items-center justify-center">+</button>
             </div>
           `;
         } else {
           actionButtonHtml = `
-            <button onclick="addToCart('${p.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 transition-all active:scale-95">
+            <button onclick="addToCart('${p.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 shrink-0">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Pesan
             </button>
           `;
@@ -3131,17 +3153,15 @@
           ${imageSectionHtml}
           <div class="p-4 flex-1 flex flex-col justify-between">
             <div>
-              ${p.category ? `<span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">${p.category}</span>` : ''}
-              <h4 onclick="${clickAction}" class="font-bold text-slate-900 text-base group-hover:text-emerald-700 transition-colors line-clamp-1 cursor-pointer">${p.name}</h4>
-              <p onclick="${clickAction}" class="text-xs text-slate-500 mt-1 line-clamp-2 cursor-pointer">${p.desc}</p>
+              <span class="block text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-1 truncate">${p.category || 'Sembako & Harian'}</span>
+              <h4 onclick="${clickAction}" class="font-extrabold text-slate-900 text-[15px] leading-snug group-hover:text-emerald-700 transition-colors line-clamp-2 min-h-[2.55rem] cursor-pointer">${p.name}</h4>
+              <p onclick="${clickAction}" class="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2 min-h-[2.25rem] cursor-pointer">${p.desc || ''}</p>
               ${wholesaleHtml}
               ${variantsHtml}
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
               ${priceSectionHtml}
-              <div>
-                ${actionButtonHtml}
-              </div>
+              ${actionButtonHtml}
             </div>
           </div>
         `;
@@ -4707,7 +4727,7 @@ Cobain bikin katalog tokomu di sini:
         orders.forEach((ord, idx) => {
           const itemsSummary = (ord.items || []).map(it => `${it.name}${it.variant ? ` (${it.variant})` : ''} x${it.qty}`).join(', ');
           const div = document.createElement('div');
-          div.className = "p-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+          div.className = "p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3";
           div.innerHTML = `
             <div>
               <div class="flex items-center gap-2 flex-wrap">
@@ -4721,7 +4741,7 @@ Cobain bikin katalog tokomu di sini:
             </div>
             <div class="flex items-center gap-1.5 flex-wrap self-end sm:self-center">
               ${!ord.stockDeducted ? `
-                <button onclick="confirmOrderAndCutStock(${idx})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs">
+                <button onclick="confirmOrderAndCutStock(${idx})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">
                   <i data-lucide="package-check" class="w-3.5 h-3.5"></i> Potong Stok
                 </button>
               ` : ''}
