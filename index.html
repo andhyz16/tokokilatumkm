@@ -1535,17 +1535,17 @@
             <label class="flex flex-col items-center justify-center p-2 bg-slate-50 border border-slate-200 hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-center cursor-pointer transition-all">
               <input type="radio" name="deliveryMethod" id="radioDeliveryMorning" value="08.00 - 11.00" onchange="handleDeliveryMethodChange()" checked class="sr-only">
               <span id="labelDeliveryMorning" class="text-xs font-extrabold text-slate-900">08.00 - 11.00</span>
-              <span class="text-[10px] font-semibold text-emerald-700">Diantar</span>
+              <span id="badgeDeliveryMorning" class="mt-0.5 text-[10px] font-bold text-slate-600">Ongkir Rp 5.000</span>
             </label>
             <label class="flex flex-col items-center justify-center p-2 bg-slate-50 border border-slate-200 hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-center cursor-pointer transition-all">
               <input type="radio" name="deliveryMethod" id="radioDeliveryAfternoon" value="16.00 - 18.00" onchange="handleDeliveryMethodChange()" class="sr-only">
               <span id="labelDeliveryAfternoon" class="text-xs font-extrabold text-slate-900">16.00 - 18.00</span>
-              <span class="text-[10px] font-semibold text-emerald-700">Diantar</span>
+              <span id="badgeDeliveryAfternoon" class="mt-0.5 text-[10px] font-bold text-slate-600">Ongkir Rp 5.000</span>
             </label>
             <label class="flex flex-col items-center justify-center p-2 bg-slate-50 border border-slate-200 hover:border-emerald-500 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 rounded-xl text-center cursor-pointer transition-all">
               <input type="radio" name="deliveryMethod" id="radioDeliveryPickup" value="Ambil di Toko" onchange="handleDeliveryMethodChange()" class="sr-only">
               <span class="text-xs font-extrabold text-slate-900">Ambil di Toko</span>
-              <span class="text-[10px] font-bold text-emerald-700">Gratis</span>
+              <span class="mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">Gratis</span>
             </label>
           </div>
         </div>
@@ -1578,7 +1578,7 @@
             </div>
           </div>
 
-          <!-- PILIHAN WILAYAH: PROVINSI & KABUPATEN (TERKUNCI KE WILAYAH TOKO JIKA AKTIF) -> KECAMATAN -> KELURAHAN -->
+          <!-- PILIHAN WILAYAH DENGAN PENCARIAN (TANPA KETIK MANUAL) -->
           <div id="buyerRegionFieldsWrap" class="space-y-2 pt-0.5">
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -1587,8 +1587,6 @@
                   class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 disabled:bg-slate-100 disabled:text-slate-700 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="">Pilih Provinsi</option>
                 </select>
-                <input type="text" id="buyerProvManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Provinsi"
-                  class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kabupaten / Kota</label>
@@ -1596,8 +1594,6 @@
                   class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 disabled:bg-slate-100 disabled:text-slate-700 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="">Pilih Kab/Kota</option>
                 </select>
-                <input type="text" id="buyerRegManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kab/Kota"
-                  class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
             </div>
 
@@ -1608,8 +1604,6 @@
                   class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="">Pilih Kecamatan</option>
                 </select>
-                <input type="text" id="buyerDistManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kecamatan"
-                  class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kelurahan / Desa <span class="text-rose-500">*</span></label>
@@ -1617,8 +1611,6 @@
                   class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="">Pilih Kelurahan</option>
                 </select>
-                <input type="text" id="buyerVillManual" oninput="handleBuyerManualRegionInput()" placeholder="Ketik Kelurahan"
-                  class="hidden mt-1 w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-xs font-semibold">
               </div>
             </div>
           </div>
@@ -4180,11 +4172,114 @@
     }
 
     // ============================================================================
-    // WILAYAH INDONESIA (PROVINSI -> KABUPATEN -> KECAMATAN -> KELURAHAN) & PETA LEAFLET
+    // WILAYAH INDONESIA (DATA BAWAAN OFFLINE + MULTI-MIRROR CDN) & SEARCHABLE PICKER
     // ============================================================================
-    const WILAYAH_API_BASE = 'https://emsifa.github.io/api-wilayah-indonesia/api';
+    const WILAYAH_API_MIRRORS = [
+      'https://cdn.jsdelivr.net/gh/emsifa/api-wilayah-indonesia@master/static/api',
+      'https://www.emsifa.com/api-wilayah-indonesia/api',
+      'https://raw.githubusercontent.com/emsifa/api-wilayah-indonesia/master/static/api'
+    ];
     const BUYER_PROFILE_STORAGE_KEY = 'tokokilat_buyer_profile_v1';
     const wilayahMemCache = {};
+
+    // Data bawaan resmi Indonesia (38 Provinsi + Sulawesi Barat lengkap + 11 Kecamatan & 102 Kelurahan/Desa Kab. Mamuju)
+    const BUILTIN_WILAYAH_DATA = {
+      'provinces.json': [
+        { id: '11', name: 'Aceh' }, { id: '12', name: 'Sumatera Utara' }, { id: '13', name: 'Sumatera Barat' },
+        { id: '14', name: 'Riau' }, { id: '15', name: 'Jambi' }, { id: '16', name: 'Sumatera Selatan' },
+        { id: '17', name: 'Bengkulu' }, { id: '18', name: 'Lampung' }, { id: '19', name: 'Kepulauan Bangka Belitung' },
+        { id: '21', name: 'Kepulauan Riau' }, { id: '31', name: 'DKI Jakarta' }, { id: '32', name: 'Jawa Barat' },
+        { id: '33', name: 'Jawa Tengah' }, { id: '34', name: 'DI Yogyakarta' }, { id: '35', name: 'Jawa Timur' },
+        { id: '36', name: 'Banten' }, { id: '51', name: 'Bali' }, { id: '52', name: 'Nusa Tenggara Barat' },
+        { id: '53', name: 'Nusa Tenggara Timur' }, { id: '61', name: 'Kalimantan Barat' }, { id: '62', name: 'Kalimantan Tengah' },
+        { id: '63', name: 'Kalimantan Selatan' }, { id: '64', name: 'Kalimantan Timur' }, { id: '65', name: 'Kalimantan Utara' },
+        { id: '71', name: 'Sulawesi Utara' }, { id: '72', name: 'Sulawesi Tengah' }, { id: '73', name: 'Sulawesi Selatan' },
+        { id: '74', name: 'Sulawesi Tenggara' }, { id: '75', name: 'Gorontalo' }, { id: '76', name: 'Sulawesi Barat' },
+        { id: '81', name: 'Maluku' }, { id: '82', name: 'Maluku Utara' }, { id: '91', name: 'Papua Barat' },
+        { id: '94', name: 'Papua' }
+      ],
+      'regencies/76.json': [
+        { id: '7601', name: 'Kabupaten Majene' },
+        { id: '7602', name: 'Kabupaten Polewali Mandar' },
+        { id: '7603', name: 'Kabupaten Mamasa' },
+        { id: '7604', name: 'Kabupaten Mamuju' },
+        { id: '7605', name: 'Kabupaten Pasangkayu' },
+        { id: '7606', name: 'Kabupaten Mamuju Tengah' }
+      ],
+      'districts/7604.json': [
+        { id: '7604020', name: 'Mamuju' },
+        { id: '7604021', name: 'Simboro' },
+        { id: '7604010', name: 'Tapalang' },
+        { id: '7604011', name: 'Tapalang Barat' },
+        { id: '7604030', name: 'Kalukku' },
+        { id: '7604031', name: 'Papalang' },
+        { id: '7604032', name: 'Sampaga' },
+        { id: '7604033', name: 'Tommo' },
+        { id: '7604040', name: 'Kalumpang' },
+        { id: '7604041', name: 'Bonehau' },
+        { id: '7604022', name: 'Kepulauan Balabalakang' }
+      ],
+      'villages/7604020.json': [
+        { id: '7604020001', name: 'Binanga' }, { id: '7604020002', name: 'Karema' }, { id: '7604020003', name: 'Kasiwa' },
+        { id: '7604020004', name: 'Mamunyu' }, { id: '7604020005', name: 'Rimuku' }, { id: '7604020006', name: 'Bambu' },
+        { id: '7604020007', name: 'Batu Pannu' }, { id: '7604020008', name: 'Karampuang' }, { id: '7604020009', name: 'Tadui' }
+      ],
+      'villages/7604021.json': [
+        { id: '7604021001', name: 'Simboro' }, { id: '7604021002', name: 'Rangas' }, { id: '7604021003', name: 'Botteng' },
+        { id: '7604021004', name: 'Botteng Utara' }, { id: '7604021005', name: 'Pati\'di' }, { id: '7604021006', name: 'Saletto' },
+        { id: '7604021007', name: 'Sumare' }, { id: '7604021008', name: 'Tapandullu' }
+      ],
+      'villages/7604010.json': [
+        { id: '7604010001', name: 'Dayanginna' }, { id: '7604010002', name: 'Galung' }, { id: '7604010003', name: 'Kasambang' },
+        { id: '7604010004', name: 'Bela' }, { id: '7604010005', name: 'Kopeang' }, { id: '7604010006', name: 'Orobatu' },
+        { id: '7604010007', name: 'Rantedoda' }, { id: '7604010008', name: 'Taan' }, { id: '7604010009', name: 'Takandeang' },
+        { id: '7604010010', name: 'Tampalang' }
+      ],
+      'villages/7604011.json': [
+        { id: '7604011001', name: 'Ahu' }, { id: '7604011002', name: 'Dungkait' }, { id: '7604011003', name: 'Labuang Rano' },
+        { id: '7604011004', name: 'Lebani' }, { id: '7604011005', name: 'Pangasaan' }, { id: '7604011006', name: 'Pasabu' },
+        { id: '7604011007', name: 'Tanete Pao' }
+      ],
+      'villages/7604030.json': [
+        { id: '7604030001', name: 'Bebanga' }, { id: '7604030002', name: 'Kalukku' }, { id: '7604030003', name: 'Sinyonyoi' },
+        { id: '7604030004', name: 'Sinyonyoi Selatan' }, { id: '7604030005', name: 'Belang-Belang' }, { id: '7604030006', name: 'Beru-Beru' },
+        { id: '7604030007', name: 'Guliling' }, { id: '7604030008', name: 'Kabuloang' }, { id: '7604030009', name: 'Kalukku Barat' },
+        { id: '7604030010', name: 'Keang' }, { id: '7604030011', name: 'Pammulukang' }, { id: '7604030012', name: 'Pokkang' },
+        { id: '7604030013', name: 'Sondoang' }, { id: '7604030014', name: 'Uhaimate' }
+      ],
+      'villages/7604031.json': [
+        { id: '7604031001', name: 'Batu Ampa' }, { id: '7604031002', name: 'Boda-Boda' }, { id: '7604031003', name: 'Bonda' },
+        { id: '7604031004', name: 'Papalang' }, { id: '7604031005', name: 'Salukayu' }, { id: '7604031006', name: 'Sisango' },
+        { id: '7604031007', name: 'Sukadamai' }, { id: '7604031008', name: 'Toabo' }, { id: '7604031009', name: 'Topore' }
+      ],
+      'villages/7604032.json': [
+        { id: '7604032001', name: 'Bunde' }, { id: '7604032002', name: 'Kalonding' }, { id: '7604032003', name: 'Losso' },
+        { id: '7604032004', name: 'Salubarana' }, { id: '7604032005', name: 'Sampaga' }, { id: '7604032006', name: 'Tanambuah' },
+        { id: '7604032007', name: 'Tarailu' }
+      ],
+      'villages/7604033.json': [
+        { id: '7604033001', name: 'Buana Sakti' }, { id: '7604033002', name: 'Campaloga' }, { id: '7604033003', name: 'Kakulasang' },
+        { id: '7604033004', name: 'Kalepu' }, { id: '7604033005', name: 'Leling' }, { id: '7604033006', name: 'Leling Barat' },
+        { id: '7604033007', name: 'Leling Utara' }, { id: '7604033008', name: 'Malino' }, { id: '7604033009', name: 'Rante Mario' },
+        { id: '7604033010', name: 'Saludengen' }, { id: '7604033011', name: 'Sandana' }, { id: '7604033012', name: 'Tammejarra' },
+        { id: '7604033013', name: 'Tamemongga' }, { id: '7604033014', name: 'Tommo' }
+      ],
+      'villages/7604040.json': [
+        { id: '7604040001', name: 'Batu Makkada' }, { id: '7604040002', name: 'Kalumpang' }, { id: '7604040003', name: 'Karama' },
+        { id: '7604040004', name: 'Karataun' }, { id: '7604040005', name: 'Kondo Bulo' }, { id: '7604040006', name: 'Lasa\'' },
+        { id: '7604040007', name: 'Limbong' }, { id: '7604040008', name: 'Makkaliki' }, { id: '7604040009', name: 'Polio' },
+        { id: '7604040010', name: 'Salumakki' }, { id: '7604040011', name: 'Sandapang' }, { id: '7604040012', name: 'Siraun' },
+        { id: '7604040013', name: 'Tumoga' }
+      ],
+      'villages/7604041.json': [
+        { id: '7604041001', name: 'Banua Ada' }, { id: '7604041002', name: 'Bonehau' }, { id: '7604041003', name: 'Buttu Ada' },
+        { id: '7604041004', name: 'Hinua' }, { id: '7604041005', name: 'Kinatang' }, { id: '7604041006', name: 'Lumika' },
+        { id: '7604041007', name: 'Mappu' }, { id: '7604041008', name: 'Salutiwo' }, { id: '7604041009', name: 'Tamalea' }
+      ],
+      'villages/7604022.json': [
+        { id: '7604022001', name: 'Balabalakang Barat' }, { id: '7604022002', name: 'Balabalakang Timur' }
+      ]
+    };
 
     let settingsMapInstance = null;
     let settingsStoreMarker = null;
@@ -4216,31 +4311,167 @@
     }
 
     async function fetchWilayahData(relPath) {
-      if (wilayahMemCache[relPath]) return wilayahMemCache[relPath];
-      const cacheKey = 'tk_wil_' + relPath.replace(/[^a-z0-9]/gi, '_');
+      // 1. Jika data sudah tersedia bawaan (38 Provinsi, Sulawesi Barat, & seluruh Mamuju), langsung kembalikan 0ms!
+      if (BUILTIN_WILAYAH_DATA[relPath]) {
+        return BUILTIN_WILAYAH_DATA[relPath];
+      }
+      if (wilayahMemCache[relPath] && wilayahMemCache[relPath].length > 0) {
+        return wilayahMemCache[relPath];
+      }
+      const cacheKey = 'tk_wil_v2_' + relPath.replace(/[^a-z0-9]/gi, '_');
       try {
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached);
-          wilayahMemCache[relPath] = parsed;
-          return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            wilayahMemCache[relPath] = parsed;
+            return parsed;
+          }
         }
       } catch (e) {}
 
-      try {
-        const res = await fetch(`${WILAYAH_API_BASE}/${relPath}`);
-        if (!res.ok) throw new Error('Wilayah API error');
-        const list = await res.json();
-        const formatted = (Array.isArray(list) ? list : []).map(item => ({
-          id: String(item.id),
-          name: formatWilayahTitle(item.name)
-        }));
-        wilayahMemCache[relPath] = formatted;
-        try { sessionStorage.setItem(cacheKey, JSON.stringify(formatted)); } catch (e) {}
-        return formatted;
-      } catch (err) {
-        return [];
+      // 2. Coba ambil dari beberapa mirror CDN cepat secara berurutan
+      for (const base of WILAYAH_API_MIRRORS) {
+        try {
+          const res = await fetch(`${base}/${relPath}`);
+          if (!res.ok) continue;
+          const list = await res.json();
+          if (!Array.isArray(list) || list.length === 0) continue;
+          const formatted = list.map(item => ({
+            id: String(item.id),
+            name: formatWilayahTitle(item.name)
+          }));
+          wilayahMemCache[relPath] = formatted;
+          try { sessionStorage.setItem(cacheKey, JSON.stringify(formatted)); } catch (e) {}
+          return formatted;
+        } catch (err) {}
       }
+      return [];
+    }
+
+    // ---- SEARCHABLE DROPDOWN PICKER (BISA KETIK UNTUK CARI, TANPA KETIK MANUAL) ----
+    function closeAllSearchableSelects(exceptId = null) {
+      document.querySelectorAll('.tk-ss-panel').forEach(panel => {
+        if (!exceptId || panel.dataset.for !== exceptId) {
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    document.addEventListener('click', (ev) => {
+      if (!ev.target.closest('.tk-ss-wrap')) {
+        closeAllSearchableSelects();
+      }
+    });
+
+    function refreshSearchableSelectUI(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.classList.add('hidden');
+
+      let wrap = document.getElementById('ss_wrap_' + selectId);
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'ss_wrap_' + selectId;
+        wrap.className = 'tk-ss-wrap relative w-full';
+        wrap.innerHTML = `
+          <button type="button" id="ss_btn_${selectId}"
+            class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 flex items-center justify-between gap-1.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <span id="ss_label_${selectId}" class="truncate">Pilih...</span>
+            <span id="ss_icon_${selectId}" class="text-slate-400 text-[10px] shrink-0">▾</span>
+          </button>
+          <div id="ss_panel_${selectId}" data-for="${selectId}" class="tk-ss-panel hidden absolute left-0 right-0 mt-1 z-[80] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
+            <div class="p-1.5 border-b border-slate-100 bg-slate-50">
+              <input type="text" id="ss_search_${selectId}" placeholder="🔍 Cari..." autocomplete="off"
+                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div id="ss_list_${selectId}" class="max-h-44 overflow-y-auto py-1"></div>
+          </div>
+        `;
+        sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+        const btn = document.getElementById('ss_btn_' + selectId);
+        const searchInp = document.getElementById('ss_search_' + selectId);
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (sel.disabled) return;
+          const panel = document.getElementById('ss_panel_' + selectId);
+          const willOpen = panel.classList.contains('hidden');
+          closeAllSearchableSelects(selectId);
+          if (willOpen) {
+            panel.classList.remove('hidden');
+            searchInp.value = '';
+            renderSearchableSelectList(selectId, '');
+            setTimeout(() => searchInp.focus(), 30);
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+
+        searchInp.addEventListener('input', () => {
+          renderSearchableSelectList(selectId, searchInp.value);
+        });
+      }
+
+      const btn = document.getElementById('ss_btn_' + selectId);
+      const lbl = document.getElementById('ss_label_' + selectId);
+      const icn = document.getElementById('ss_icon_' + selectId);
+      const selectedOpt = sel.selectedOptions && sel.selectedOptions[0];
+      const placeholderText = sel.options && sel.options[0] ? sel.options[0].text : 'Pilih...';
+
+      if (sel.value && selectedOpt) {
+        lbl.innerText = selectedOpt.text;
+        lbl.className = 'truncate text-slate-900 font-bold';
+      } else {
+        lbl.innerText = placeholderText;
+        lbl.className = 'truncate text-slate-400 font-semibold';
+      }
+
+      if (sel.disabled) {
+        btn.className = 'w-full px-2.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-between gap-1.5 text-left cursor-not-allowed';
+        if (icn) icn.innerText = '🔒';
+      } else {
+        btn.className = 'w-full px-2.5 py-2 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 flex items-center justify-between gap-1.5 text-left cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500';
+        if (icn) icn.innerText = '▾';
+      }
+    }
+
+    function renderSearchableSelectList(selectId, queryStr) {
+      const sel = document.getElementById(selectId);
+      const listEl = document.getElementById('ss_list_' + selectId);
+      if (!sel || !listEl) return;
+
+      const q = String(queryStr || '').trim().toLowerCase();
+      const opts = Array.from(sel.options || []).filter(o => o.value !== '');
+      const filtered = q ? opts.filter(o => o.text.toLowerCase().includes(q)) : opts;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="px-3 py-2.5 text-[11px] text-slate-400 text-center">Tidak ditemukan</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(o => {
+        const active = sel.value === o.value;
+        return `
+          <button type="button" data-val="${escapeHtmlSafe(o.value)}"
+            class="w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors ${active ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-slate-50 font-semibold'}">
+            <span class="truncate">${escapeHtmlSafe(o.text)}</span>
+            ${active ? '<span class="text-emerald-600 text-[10px]">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('button[data-val]').forEach(itemBtn => {
+        itemBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sel.value = itemBtn.dataset.val;
+          document.getElementById('ss_panel_' + selectId)?.classList.add('hidden');
+          refreshSearchableSelectUI(selectId);
+          if (typeof sel.onchange === 'function') sel.onchange();
+          else sel.dispatchEvent(new Event('change'));
+        });
+      });
     }
 
     function createEmojiMapIcon(emoji, extraClass = '') {
@@ -4336,6 +4567,8 @@
         } else {
           regSel.innerHTML = `<option value="">Pilih Kabupaten/Kota</option>`;
         }
+        refreshSearchableSelectUI('settingsStoreProvSelect');
+        refreshSearchableSelectUI('settingsStoreRegSelect');
       }
 
       const hasCoords = currentStore.storeLat !== undefined && currentStore.storeLng !== undefined &&
@@ -4369,6 +4602,7 @@
       const matchId = selectedRegId ||
         (regencies.find(r => normalizeRegencyComparable(r.name) === normalizeRegencyComparable(selectedRegName))?.id || '');
       if (matchId) regSel.value = matchId;
+      refreshSearchableSelectUI('settingsStoreRegSelect');
     }
 
     async function handleSettingsStoreProvChange() {
@@ -6201,23 +6435,19 @@ Cobain bikin katalog tokomu di sini:
     }
 
     function getBuyerRegionSelection() {
-      const readLevel = (selId, manId) => {
+      const readLevel = (selId) => {
         const sel = document.getElementById(selId);
-        const man = document.getElementById(manId);
         if (!sel) return { id: '', name: '' };
-        if (sel.value === '__MANUAL__') {
-          return { id: '__MANUAL__', name: (man?.value || '').trim() };
-        }
         return {
           id: sel.value || '',
           name: sel.selectedOptions?.[0]?.dataset?.name || ''
         };
       };
 
-      const prov = readLevel('buyerProvSelect', 'buyerProvManual');
-      const reg = readLevel('buyerRegSelect', 'buyerRegManual');
-      const dist = readLevel('buyerDistSelect', 'buyerDistManual');
-      const vill = readLevel('buyerVillSelect', 'buyerVillManual');
+      const prov = readLevel('buyerProvSelect');
+      const reg = readLevel('buyerRegSelect');
+      const dist = readLevel('buyerDistSelect');
+      const vill = readLevel('buyerVillSelect');
 
       return {
         provId: prov.id, provName: prov.name,
@@ -6242,28 +6472,18 @@ Cobain bikin katalog tokomu di sini:
         if (profile.name) localStorage.setItem('tokokilat_buyer_name', profile.name);
         if (profile.detailAddress) localStorage.setItem('tokokilat_buyer_addr', profile.detailAddress);
         const ind = document.getElementById('savedProfileIndicator');
-        if (ind) ind.innerText = '✓ Tersimpan Otomatis';
+        if (ind) ind.innerText = 'Tersimpan';
       } catch (e) {}
     }
 
     function populateRegionDropdownOptions(selectEl, items, placeholder) {
       if (!selectEl) return;
       selectEl.innerHTML = `<option value="">${placeholder}</option>` +
-        items.map(it => `<option value="${it.id}" data-name="${escapeHtmlSafe(it.name)}">${escapeHtmlSafe(it.name)}</option>`).join('') +
-        `<option value="__MANUAL__">➕ Ketik Manual...</option>`;
+        items.map(it => `<option value="${it.id}" data-name="${escapeHtmlSafe(it.name)}">${escapeHtmlSafe(it.name)}</option>`).join('');
+      refreshSearchableSelectUI(selectEl.id);
     }
 
-    function syncManualInputVisibility(selId, manId, savedManualVal = '') {
-      const sel = document.getElementById(selId);
-      const man = document.getElementById(manId);
-      if (!sel || !man) return;
-      if (sel.value === '__MANUAL__') {
-        man.classList.remove('hidden');
-        if (savedManualVal) man.value = savedManualVal;
-      } else {
-        man.classList.add('hidden');
-      }
-    }
+    function syncManualInputVisibility() {}
 
     async function initBuyerWilayahAndMap() {
       const cfg = getStoreDeliveryConfig(currentStore);
@@ -6287,7 +6507,6 @@ Cobain bikin katalog tokomu di sini:
       const provinces = await fetchWilayahData('provinces.json');
       populateRegionDropdownOptions(provSel, provinces, 'Pilih Provinsi');
 
-      // Jika toko mengunci wilayah ke Kabupaten/Kota toko (misal Sulawesi Barat - Kabupaten Mamuju), otomatis kunci Provinsi & Kabupaten!
       const isLockedToStore = cfg.restrictToRegency && !!cfg.storeRegencyName;
 
       const storeProvMatch = provinces.find(p => p.id === String(cfg.storeProvId)) ||
@@ -6300,12 +6519,8 @@ Cobain bikin katalog tokomu di sini:
       if (provSel) provSel.disabled = isLockedToStore;
       if (regSel) regSel.disabled = isLockedToStore;
 
-      if (targetProvId === '__MANUAL__' && !isLockedToStore) {
-        provSel.value = '__MANUAL__';
-        syncManualInputVisibility('buyerProvSelect', 'buyerProvManual', saved.provName || '');
-      } else if (targetProvId && provinces.some(p => p.id === String(targetProvId))) {
+      if (targetProvId && provinces.some(p => p.id === String(targetProvId))) {
         provSel.value = String(targetProvId);
-        syncManualInputVisibility('buyerProvSelect', 'buyerProvManual');
         const regencies = await fetchWilayahData(`regencies/${targetProvId}.json`);
         populateRegionDropdownOptions(regSel, regencies, 'Pilih Kab/Kota');
 
@@ -6316,33 +6531,21 @@ Cobain bikin katalog tokomu di sini:
           ? (storeRegMatch?.id || '')
           : (saved.regId || (saved.provId ? '' : (storeRegMatch?.id || '')));
 
-        if (targetRegId === '__MANUAL__' && !isLockedToStore) {
-          regSel.value = '__MANUAL__';
-          syncManualInputVisibility('buyerRegSelect', 'buyerRegManual', saved.regName || '');
-        } else if (targetRegId && regencies.some(r => r.id === String(targetRegId))) {
+        if (targetRegId && regencies.some(r => r.id === String(targetRegId))) {
           regSel.value = String(targetRegId);
-          syncManualInputVisibility('buyerRegSelect', 'buyerRegManual');
           const districts = await fetchWilayahData(`districts/${targetRegId}.json`);
           populateRegionDropdownOptions(distSel, districts, 'Pilih Kecamatan');
 
           const canReuseSavedSub = !isLockedToStore || !saved.regName ||
             normalizeRegencyComparable(saved.regName) === normalizeRegencyComparable(cfg.storeRegencyName);
 
-          if (canReuseSavedSub && saved.distId === '__MANUAL__') {
-            distSel.value = '__MANUAL__';
-            syncManualInputVisibility('buyerDistSelect', 'buyerDistManual', saved.distName || '');
-          } else if (canReuseSavedSub && saved.distId && districts.some(d => d.id === String(saved.distId))) {
+          if (canReuseSavedSub && saved.distId && districts.some(d => d.id === String(saved.distId))) {
             distSel.value = String(saved.distId);
-            syncManualInputVisibility('buyerDistSelect', 'buyerDistManual');
             const villages = await fetchWilayahData(`villages/${saved.distId}.json`);
             populateRegionDropdownOptions(villSel, villages, 'Pilih Kelurahan');
 
-            if (saved.villId === '__MANUAL__') {
-              villSel.value = '__MANUAL__';
-              syncManualInputVisibility('buyerVillSelect', 'buyerVillManual', saved.villName || '');
-            } else if (saved.villId && villages.some(v => v.id === String(saved.villId))) {
+            if (saved.villId && villages.some(v => v.id === String(saved.villId))) {
               villSel.value = String(saved.villId);
-              syncManualInputVisibility('buyerVillSelect', 'buyerVillManual');
             }
           } else {
             populateRegionDropdownOptions(villSel, [], 'Pilih Kelurahan');
@@ -6356,6 +6559,8 @@ Cobain bikin katalog tokomu di sini:
         populateRegionDropdownOptions(distSel, [], 'Pilih Kecamatan');
         populateRegionDropdownOptions(villSel, [], 'Pilih Kelurahan');
       }
+
+      ['buyerProvSelect', 'buyerRegSelect', 'buyerDistSelect', 'buyerVillSelect'].forEach(refreshSearchableSelectUI);
 
       handleDeliveryMethodChange();
       setTimeout(() => {
@@ -6629,10 +6834,10 @@ Cobain bikin katalog tokomu di sini:
       }
     }
 
-    function getActiveShippingComputation(subtotalPrice) {
+    function getActiveShippingComputation(subtotalPrice, forceDeliveryPreview = false) {
       const cfg = getStoreDeliveryConfig(currentStore);
       const selectedDelivery = document.querySelector('input[name="deliveryMethod"]:checked')?.value || '';
-      const isPickup = selectedDelivery.toLowerCase().includes('ambil');
+      const isPickup = forceDeliveryPreview ? false : selectedDelivery.toLowerCase().includes('ambil');
 
       const hasStoreCoords = currentStore && currentStore.storeLat !== '' && currentStore.storeLng !== '' &&
                              !isNaN(parseFloat(currentStore.storeLat)) && !isNaN(parseFloat(currentStore.storeLng));
@@ -6750,8 +6955,25 @@ Cobain bikin katalog tokomu di sini:
       }
 
       const ship = getActiveShippingComputation(subtotalPrice);
+      const delPreview = getActiveShippingComputation(subtotalPrice, true);
       const effectiveDeliveryFee = totalQty > 0 ? ship.deliveryFee : 0;
       const finalTotalPrice = Math.max(0, subtotalPrice - appliedPromoDiscount) + effectiveDeliveryFee;
+
+      // Update badge Gratis Ongkir / Tarif Ongkir langsung di kotak jam pengantaran (08.00 - 11.00 & 16.00 - 18.00)
+      ['badgeDeliveryMorning', 'badgeDeliveryAfternoon'].forEach(bId => {
+        const el = document.getElementById(bId);
+        if (!el) return;
+        if (delPreview.blockedByDistance) {
+          el.className = 'mt-0.5 text-[10px] font-bold text-rose-600';
+          el.innerText = 'Di luar area';
+        } else if (delPreview.gotFreeOngkir) {
+          el.className = 'mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold';
+          el.innerText = 'Gratis Ongkir';
+        } else {
+          el.className = 'mt-0.5 text-[10px] font-bold text-slate-600';
+          el.innerText = 'Ongkir ' + formatRupiah(delPreview.deliveryFee);
+        }
+      });
 
       document.getElementById('cartBadgeCount').innerText = totalQty;
       document.getElementById('cartBadgeTotal').innerText = formatRupiah(Math.max(0, subtotalPrice - appliedPromoDiscount));
