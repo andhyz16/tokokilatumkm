@@ -644,13 +644,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Nama Produk / Menu:</label>
-            <input type="text" id="modalProductName" placeholder="Contoh: Daster Rayon Premium"
+            <input type="text" id="modalProductName" placeholder="Contoh: Beras Pulen 5 Kg"
               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Etalase <span class="text-slate-400 font-normal">(Opsional)</span>:</label>
-            <input type="text" id="modalProductCategory" placeholder="Contoh: Daster, Gamis, Minuman"
-              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-700">Kategori Etalase:</label>
+              <button type="button" onclick="closeProductModal(); openStoreSettingsModal(false, true);" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
+                ⚙️ Atur Daftar
+              </button>
+            </div>
+            <select id="modalProductCategorySelect" onchange="handleProductCategorySelectChange()"
+              class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold cursor-pointer">
+              <option value="">-- Tanpa Kategori --</option>
+            </select>
+            <input type="text" id="modalProductCategory" placeholder="Ketik nama kategori baru..."
+              class="hidden mt-2 w-full px-3.5 py-2 bg-emerald-50/70 border border-emerald-300 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </div>
         </div>
 
@@ -813,6 +822,37 @@
               <option value="from-purple-700 to-fuchsia-900">✨ Ungu Elegan</option>
               <option value="from-red-700 to-orange-800">🔥 Merah Kuliner</option>
             </select>
+          </div>
+        </div>
+
+        <!-- PENGATURAN KATEGORI ETALASE KATALOG -->
+        <div id="settingsCategorySectionBox" class="p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-extrabold text-emerald-950">🗂️ Pengaturan Bar Kategori Etalase:</label>
+            <span class="text-[10px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">Filter Katalog</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5 pt-0.5">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="settingsShowCategoryBar" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span>Tampilkan deretan tombol Kategori di atas katalog</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="settingsShowPromoTab" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+              <span>Tampilkan tab otomatis <b>"🔥 Promo &amp; Paket"</b></span>
+            </label>
+          </div>
+
+          <div class="pt-1.5 border-t border-emerald-200/70 space-y-2">
+            <div class="text-[11px] font-bold text-emerald-900">Daftar &amp; Urutan Kategori (muncul saat Tambah Barang &amp; di Katalog):</div>
+            <div class="flex gap-1.5">
+              <input type="text" id="settingsNewCategoryInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addSettingsCategory();}" placeholder="Tambah kategori baru (cth: Bumbu Dapur)"
+                class="flex-1 px-3 py-1.5 bg-white border border-emerald-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <button type="button" onclick="addSettingsCategory()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold whitespace-nowrap shadow-sm">
+                + Tambah
+              </button>
+            </div>
+            <div id="settingsCategoryList" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
@@ -2851,18 +2891,48 @@
       updateCartDisplay();
     }
 
+    function getStoreCategories(storeObj = currentStore) {
+      if (!storeObj) return [];
+      const result = [];
+      const seen = new Set();
+      const addCat = (raw) => {
+        const clean = String(raw || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          result.push(clean);
+        }
+      };
+
+      if (Array.isArray(storeObj.customCategories)) {
+        storeObj.customCategories.forEach(addCat);
+      }
+      (storeObj.products || []).forEach(p => {
+        if (p && p.category) addCat(p.category);
+      });
+      return result;
+    }
+
     function renderCategoryFilterPills() {
       const bar = document.getElementById('categoryFilterBar');
       if (!bar || !currentStore) return;
+
+      if (currentStore.showCategoryBar === false) {
+        if (activeCategoryFilter !== 'ALL') activeCategoryFilter = 'ALL';
+        bar.classList.add('hidden');
+        return;
+      }
+
       const products = currentStore.products || [];
-      const catSet = new Set();
+      const orderedCats = getStoreCategories(currentStore);
       let hasPromo = false;
       products.forEach(p => {
-        if (p.category && p.category.trim() !== '') catSet.add(p.category.trim());
         if ((Number(p.discount) || 0) > 0 || p.isBundle) hasPromo = true;
       });
+      const showPromo = hasPromo && currentStore.showPromoTab !== false;
 
-      if (catSet.size === 0 && !hasPromo) {
+      if (orderedCats.length === 0 && !showPromo && !isOwner) {
         bar.classList.add('hidden');
         return;
       }
@@ -2871,8 +2941,13 @@
       bar.innerHTML = '';
 
       const allCategories = ['ALL'];
-      if (hasPromo) allCategories.push('PROMO_SPECIAL');
-      catSet.forEach(c => allCategories.push(c));
+      if (showPromo) allCategories.push('PROMO_SPECIAL');
+      orderedCats.forEach(c => allCategories.push(c));
+
+      // Pastikan filter aktif selalu valid (misal habis dihapus/diubah namanya)
+      if (!allCategories.includes(activeCategoryFilter)) {
+        activeCategoryFilter = 'ALL';
+      }
 
       allCategories.forEach(cat => {
         const isActive = activeCategoryFilter === cat;
@@ -2890,6 +2965,15 @@
         btn.innerText = label;
         bar.appendChild(btn);
       });
+
+      if (isOwner) {
+        const manageBtn = document.createElement('button');
+        manageBtn.type = 'button';
+        manageBtn.onclick = () => openStoreSettingsModal(false, true);
+        manageBtn.className = 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-dashed border-emerald-300 hover:bg-emerald-100 whitespace-nowrap transition-all flex items-center gap-1';
+        manageBtn.innerHTML = '⚙️ Atur Kategori';
+        bar.appendChild(manageBtn);
+      }
     }
 
     function renderStoreTestimonials() {
@@ -2988,6 +3072,23 @@
 
       document.getElementById('productCountText').innerText = `Menampilkan ${sortedProducts.length} produk`;
       const isStoreClosed = currentStore?.isClosed === true;
+
+      if (sortedProducts.length === 0) {
+        const activeCatLabel = (activeCategoryFilter !== 'ALL' && activeCategoryFilter !== 'PROMO_SPECIAL') ? activeCategoryFilter : '';
+        grid.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center bg-white rounded-2xl border border-dashed border-slate-200">
+            <div class="text-3xl mb-2">🗂️</div>
+            <div class="text-sm font-extrabold text-slate-700">Belum ada produk yang cocok${activeCatLabel ? ` di kategori "${activeCatLabel}"` : ''}</div>
+            <p class="text-xs text-slate-400 mt-1">Coba pilih kategori lain atau ubah kata kunci pencarian.</p>
+            ${isOwner ? `
+              <button type="button" onclick="openProductModal(null, '${activeCatLabel.replace(/'/g, "\\'")}')" class="mt-3 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-sm">
+                + Tambah Barang${activeCatLabel ? ` ke "${activeCatLabel}"` : ''}
+              </button>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
 
       sortedProducts.forEach(p => {
         const qtyInCart = cart[p.id] || 0;
@@ -3213,7 +3314,54 @@
       }
     }
 
-    function openProductModal(productId = null) {
+    const DEFAULT_CATEGORY_SUGGESTIONS = ['Paket Hemat', 'Beras & Minyak', 'Telur & Gula', 'Mie & Dapur', 'Minuman', 'Kebutuhan Rumah'];
+
+    function escapeHtmlSafe(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function populateProductCategorySelect(selectedCat = '') {
+      const selectEl = document.getElementById('modalProductCategorySelect');
+      const customInp = document.getElementById('modalProductCategory');
+      if (!selectEl || !customInp) return;
+
+      const existingCats = getStoreCategories(currentStore);
+      const pool = existingCats.length > 0 ? [...existingCats] : [...DEFAULT_CATEGORY_SUGGESTIONS];
+      const cleanSelected = String(selectedCat || '').trim();
+      if (cleanSelected && !pool.some(c => c.toLowerCase() === cleanSelected.toLowerCase())) {
+        pool.push(cleanSelected);
+      }
+
+      selectEl.innerHTML = `<option value="">-- Tanpa Kategori Khusus --</option>` +
+        pool.map(c => `<option value="${escapeHtmlSafe(c)}">${escapeHtmlSafe(c)}</option>`).join('') +
+        `<option value="__NEW__">➕ Ketik Kategori Baru...</option>`;
+
+      const matched = pool.find(c => c.toLowerCase() === cleanSelected.toLowerCase());
+      selectEl.value = matched || '';
+      customInp.value = matched || cleanSelected || '';
+      customInp.classList.add('hidden');
+    }
+
+    function handleProductCategorySelectChange() {
+      const selectEl = document.getElementById('modalProductCategorySelect');
+      const customInp = document.getElementById('modalProductCategory');
+      if (!selectEl || !customInp) return;
+
+      if (selectEl.value === '__NEW__') {
+        customInp.value = '';
+        customInp.classList.remove('hidden');
+        customInp.focus();
+      } else {
+        customInp.value = selectEl.value;
+        customInp.classList.add('hidden');
+      }
+    }
+
+    function openProductModal(productId = null, prefillCategory = '') {
       editingProductId = productId;
       const modal = document.getElementById('productModal');
       const title = document.getElementById('productModalTitle');
@@ -3237,7 +3385,7 @@
           priceInp.value = p.price ? Number(p.price).toLocaleString('id-ID') : '';
           if (discInp) discInp.value = p.discount ? p.discount : '';
           if (stockInp) stockInp.value = (p.stock !== undefined && p.stock !== null && String(p.stock).trim() !== '') ? p.stock : '';
-          if (document.getElementById('modalProductCategory')) document.getElementById('modalProductCategory').value = p.category || '';
+          populateProductCategorySelect(p.category || '');
           if (document.getElementById('modalBestSeller')) document.getElementById('modalBestSeller').checked = !!p.isBestSeller;
           if (document.getElementById('modalPreOrder')) document.getElementById('modalPreOrder').checked = !!p.isPreOrder;
           if (document.getElementById('modalBundle')) document.getElementById('modalBundle').checked = !!p.isBundle;
@@ -3263,7 +3411,8 @@
         priceInp.value = '';
         if (discInp) discInp.value = '';
         if (stockInp) stockInp.value = '';
-        if (document.getElementById('modalProductCategory')) document.getElementById('modalProductCategory').value = '';
+        const defaultCat = prefillCategory || ((activeCategoryFilter !== 'ALL' && activeCategoryFilter !== 'PROMO_SPECIAL') ? activeCategoryFilter : '');
+        populateProductCategorySelect(defaultCat);
         if (document.getElementById('modalBestSeller')) document.getElementById('modalBestSeller').checked = false;
         if (document.getElementById('modalPreOrder')) document.getElementById('modalPreOrder').checked = false;
         if (document.getElementById('modalBundle')) document.getElementById('modalBundle').checked = false;
@@ -3365,7 +3514,22 @@
       const discount = Math.min(Math.max(rawDisc, 0), 99);
       const rawStockStr = String(document.getElementById('modalProductStock')?.value || '').trim();
       const stock = rawStockStr !== '' ? Math.max(parseInt(rawStockStr, 10) || 0, 0) : '';
-      const category = (document.getElementById('modalProductCategory')?.value || '').trim();
+      const catSelectVal = document.getElementById('modalProductCategorySelect')?.value || '';
+      const rawCustomCat = (document.getElementById('modalProductCategory')?.value || '').trim();
+      const category = (catSelectVal === '__NEW__') ? rawCustomCat : catSelectVal;
+      if (catSelectVal === '__NEW__' && !category) {
+        alert('Mohon ketik nama kategori baru, atau pilih "-- Tanpa Kategori Khusus --".');
+        document.getElementById('modalProductCategory')?.focus();
+        return;
+      }
+
+      if (category) {
+        const currentCats = getStoreCategories(currentStore);
+        if (!currentCats.some(c => c.toLowerCase() === category.toLowerCase())) {
+          currentCats.push(category);
+        }
+        currentStore.customCategories = currentCats;
+      }
       const isBestSeller = !!document.getElementById('modalBestSeller')?.checked;
       const isPreOrder = !!document.getElementById('modalPreOrder')?.checked;
       const isBundle = !!document.getElementById('modalBundle')?.checked;
@@ -3662,8 +3826,101 @@
     // Modal Store Settings, Upload Logo & Change PIN
     let pendingStoreLogo = null;
     let pendingTestimonials = [];
+    let pendingCategories = [];
+    let pendingCategoryRenames = {};
+    let pendingDeletedCategories = [];
 
-    function openStoreSettingsModal(forceResetHighlight = false) {
+    function renderSettingsCategoriesList() {
+      const box = document.getElementById('settingsCategoryList');
+      if (!box) return;
+      if (!pendingCategories.length) {
+        box.innerHTML = `<div class="text-[11px] text-slate-400 italic py-2 text-center bg-white/70 rounded-xl border border-dashed border-emerald-200">Belum ada kategori. Ketik nama kategori di atas lalu klik <b>+ Tambah</b>.</div>`;
+        return;
+      }
+      box.innerHTML = pendingCategories.map((cat, idx) => {
+        const prodCount = (currentStore?.products || []).filter(p => {
+          const origCat = String(p.category || '').trim();
+          const mappedCat = pendingCategoryRenames[origCat] !== undefined ? pendingCategoryRenames[origCat] : origCat;
+          return mappedCat.toLowerCase() === cat.toLowerCase();
+        }).length;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-white border border-emerald-200/80 rounded-xl text-xs shadow-sm">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-700 font-extrabold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="font-bold text-slate-800 truncate">${escapeHtmlSafe(cat)}</span>
+              <span class="text-[10px] text-slate-400 font-semibold shrink-0">(${prodCount} item)</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="moveSettingsCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Geser ke Kiri / Atas"
+                class="w-6 h-6 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center font-bold text-[11px]">↑</button>
+              <button type="button" onclick="moveSettingsCategory(${idx}, 1)" ${idx === pendingCategories.length - 1 ? 'disabled' : ''} title="Geser ke Kanan / Bawah"
+                class="w-6 h-6 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center font-bold text-[11px]">↓</button>
+              <button type="button" onclick="renameSettingsCategory(${idx})" title="Ubah Nama Kategori"
+                class="px-2 h-6 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px]">Ubah</button>
+              <button type="button" onclick="deleteSettingsCategory(${idx})" title="Hapus Kategori"
+                class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center font-bold text-[11px]">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSettingsCategory() {
+      const inp = document.getElementById('settingsNewCategoryInput');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      if (pendingCategories.some(c => c.toLowerCase() === val.toLowerCase())) {
+        alert(`Kategori "${val}" sudah ada di daftar.`);
+        return;
+      }
+      pendingCategories.push(val);
+      pendingDeletedCategories = pendingDeletedCategories.filter(c => c.toLowerCase() !== val.toLowerCase());
+      inp.value = '';
+      renderSettingsCategoriesList();
+    }
+
+    function moveSettingsCategory(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= pendingCategories.length) return;
+      const temp = pendingCategories[index];
+      pendingCategories[index] = pendingCategories[target];
+      pendingCategories[target] = temp;
+      renderSettingsCategoriesList();
+    }
+
+    function renameSettingsCategory(index) {
+      const oldName = pendingCategories[index];
+      if (!oldName) return;
+      const newRaw = prompt(`Ubah nama kategori "${oldName}" menjadi:`, oldName);
+      if (newRaw === null) return;
+      const newName = newRaw.trim();
+      if (!newName || newName === oldName) return;
+      if (pendingCategories.some((c, i) => i !== index && c.toLowerCase() === newName.toLowerCase())) {
+        alert(`Kategori "${newName}" sudah ada di daftar.`);
+        return;
+      }
+      pendingCategories[index] = newName;
+      // Catat mapping rename agar produk otomatis ikut pindah saat Simpan Pengaturan
+      Object.keys(pendingCategoryRenames).forEach(k => {
+        if (pendingCategoryRenames[k] === oldName) pendingCategoryRenames[k] = newName;
+      });
+      pendingCategoryRenames[oldName] = newName;
+      renderSettingsCategoriesList();
+    }
+
+    function deleteSettingsCategory(index) {
+      const catName = pendingCategories[index];
+      if (!catName) return;
+      pendingCategories.splice(index, 1);
+      pendingDeletedCategories.push(catName);
+      Object.keys(pendingCategoryRenames).forEach(k => {
+        if (pendingCategoryRenames[k] === catName) pendingCategoryRenames[k] = '';
+      });
+      renderSettingsCategoriesList();
+    }
+
+    function openStoreSettingsModal(forceResetHighlight = false, focusCategorySection = false) {
       if (!currentStore) return;
       document.getElementById('settingsStoreName').value = currentStore.name || '';
       if (document.getElementById('settingsStoreEmail')) {
@@ -3730,6 +3987,20 @@
       pendingTestimonials = Array.isArray(currentStore.testimonials) ? [...currentStore.testimonials] : [];
       renderSettingsTestimonialsPreview();
 
+      pendingCategories = getStoreCategories(currentStore);
+      pendingCategoryRenames = {};
+      pendingDeletedCategories = [];
+      if (document.getElementById('settingsShowCategoryBar')) {
+        document.getElementById('settingsShowCategoryBar').checked = currentStore.showCategoryBar !== false;
+      }
+      if (document.getElementById('settingsShowPromoTab')) {
+        document.getElementById('settingsShowPromoTab').checked = currentStore.showPromoTab !== false;
+      }
+      if (document.getElementById('settingsNewCategoryInput')) {
+        document.getElementById('settingsNewCategoryInput').value = '';
+      }
+      renderSettingsCategoriesList();
+
       const resetBanner = document.getElementById('resetPasswordAlertBanner');
       const hintText = document.getElementById('settingsPasswordHintText');
       if (currentStore.resetMode === true || forceResetHighlight) {
@@ -3766,6 +4037,11 @@
       if (currentStore.resetMode === true || forceResetHighlight) {
         setTimeout(() => {
           document.getElementById('settingsStorePin')?.focus();
+        }, 150);
+      } else if (focusCategorySection) {
+        setTimeout(() => {
+          document.getElementById('settingsCategorySectionBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          document.getElementById('settingsNewCategoryInput')?.focus();
         }, 150);
       }
     }
@@ -3961,6 +4237,28 @@
       currentStore.morningSlot = (document.getElementById('settingsMorningSlot')?.value || '').trim() || '08.00 - 11.00';
       currentStore.afternoonSlot = (document.getElementById('settingsAfternoonSlot')?.value || '').trim() || '16.00 - 18.00';
       currentStore.testimonials = pendingTestimonials.slice(0, 3);
+
+      // Simpan Pengaturan Bar Kategori, Urutan, Ubah Nama & Hapus Kategori
+      currentStore.showCategoryBar = document.getElementById('settingsShowCategoryBar')
+        ? document.getElementById('settingsShowCategoryBar').checked
+        : true;
+      currentStore.showPromoTab = document.getElementById('settingsShowPromoTab')
+        ? document.getElementById('settingsShowPromoTab').checked
+        : true;
+      currentStore.customCategories = [...pendingCategories];
+
+      if (Array.isArray(currentStore.products)) {
+        const deletedLower = new Set(pendingDeletedCategories.map(c => c.toLowerCase()));
+        currentStore.products.forEach(p => {
+          if (!p || !p.category) return;
+          const orig = String(p.category).trim();
+          if (pendingCategoryRenames[orig] !== undefined) {
+            p.category = pendingCategoryRenames[orig];
+          } else if (deletedLower.has(orig.toLowerCase())) {
+            p.category = '';
+          }
+        });
+      }
 
       if (newSlug !== oldSlug && !builtInStores[oldSlug]) {
         await deleteFromFirebase(oldSlug);
