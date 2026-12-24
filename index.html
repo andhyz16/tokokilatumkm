@@ -3108,11 +3108,15 @@
         currentStore = adminStore;
         isOwner = true;
         isSuperAdmin = true;
+        const adminNameSlug = makeSlug(currentStore.name);
         try {
           localStorage.setItem('tokokilat_superadmin', 'true');
           localStorage.setItem('tokokilat_owner_' + targetSlug, 'true');
+          localStorage.setItem('tokokilat_owner_' + adminNameSlug, 'true');
           localStorage.setItem('tokokilat_store_' + targetSlug, JSON.stringify(currentStore));
+          localStorage.setItem('tokokilat_store_' + adminNameSlug, JSON.stringify(currentStore));
           localStorage.setItem('tokokilat_active_store', JSON.stringify(currentStore));
+          if (STANDALONE_PRIVATE_MODE) localStorage.setItem('tokokilat_primary_slug', adminNameSlug);
         } catch (err) {}
         updateSuperAdminButtons();
 
@@ -3210,12 +3214,17 @@
         // Berhasil login! Masuk ke Mode Pemilik Toko (Admin Klien Biasa)
         currentStore = matchedStore;
         isOwner = true;
-        isSuperAdmin = false;
+        isSuperAdmin = (cleanPhone === SUPER_ADMIN_PHONE);
+        const realNameSlug = makeSlug(matchedStore.name);
         try {
-          localStorage.removeItem('tokokilat_superadmin');
+          if (isSuperAdmin) localStorage.setItem('tokokilat_superadmin', 'true');
+          else localStorage.removeItem('tokokilat_superadmin');
           localStorage.setItem('tokokilat_owner_' + matchedSlug, 'true');
+          localStorage.setItem('tokokilat_owner_' + realNameSlug, 'true');
           localStorage.setItem('tokokilat_store_' + matchedSlug, JSON.stringify(matchedStore));
+          localStorage.setItem('tokokilat_store_' + realNameSlug, JSON.stringify(matchedStore));
           localStorage.setItem('tokokilat_active_store', JSON.stringify(matchedStore));
+          if (STANDALONE_PRIVATE_MODE) localStorage.setItem('tokokilat_primary_slug', realNameSlug);
         } catch (err) {}
         updateSuperAdminButtons();
 
