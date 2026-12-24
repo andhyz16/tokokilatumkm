@@ -229,6 +229,18 @@
       
       <!-- ACTION BAR: CONTROLS & SHARE (HANYA MUNCUL UNTUK PENJUAL / PEMILIK TOKO) -->
       <div id="adminActionBar" class="hidden bg-slate-900 text-slate-50 rounded-2xl p-4 mb-6 shadow-lg border border-slate-800 max-w-4xl mx-auto">
+        <!-- BANNER PERINGATAN JIKA FIREBASE RULES TERKUNCI (401/403) -->
+        <div id="firebaseLockedAlertBar" class="hidden mb-3 p-3 rounded-xl bg-rose-600 text-white text-xs space-y-1.5 border border-rose-400">
+          <div class="font-extrabold flex items-center gap-1.5">
+            <span>⚠️</span>
+            <span>Database Cloud Firebase Terkunci (Izin Test Mode 30 Hari Habis)!</span>
+          </div>
+          <div class="text-[11px] text-rose-100 leading-relaxed">
+            Perubahan produk Anda belum bisa dilihat pembeli di HP lain sebelum aturan Rules Firebase dibuka.
+            Buka <a href="https://console.firebase.google.com/project/tokokilatumkm/database/tokokilatumkm-default-rtdb/rules" target="_blank" class="underline font-extrabold text-amber-200">Halaman Rules Firebase Ini</a>, ubah <b>.read</b> dan <b>.write</b> menjadi <b>true</b>, klik <b>Publish</b>, lalu klik tombol <b>Menu &gt; Sinkronkan Produk ke Pembeli</b>.
+          </div>
+        </div>
+
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow flex-shrink-0">
@@ -1866,57 +1878,128 @@
       }
     };
 
-    // Google Firebase Realtime Database Endpoint Resmi
+    // Google Firebase Realtime Database Endpoint Resmi + Cloud Firestore Backup (temanusaha-64423)
     const FIREBASE_DB_URL = 'https://tokokilatumkm-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const FIRESTORE_BACKUP_BASE = 'https://firestore.googleapis.com/v1/projects/temanusaha-64423/databases/(default)/documents/public_catalog';
+    const FIRESTORE_BACKUP_KEY = 'AIzaSyDlNS9iWizCxq6PLu3h8TJCUw0E_F3oOdw';
+    let lastCloudPermissionDenied = false;
 
-    // Simpan data toko langsung ke Google Firebase (Cloud Realtime)
+    function setFirebaseLockBanner(isLocked) {
+      lastCloudPermissionDenied = isLocked;
+      const bar = document.getElementById('firebaseLockedAlertBar');
+      if (bar) {
+        if (isLocked && isOwner) bar.classList.remove('hidden');
+        else bar.classList.add('hidden');
+      }
+    }
+
+    async function saveToFirestoreBackup(slug, storeData) {
+      try {
+        const url = `${FIRESTORE_BACKUP_BASE}/${encodeURIComponent(slug)}?key=${FIRESTORE_BACKUP_KEY}`;
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              payloadJson: { stringValue: JSON.stringify(storeData) },
+              updatedAt: { integerValue: String(storeData.updatedAt || Date.now()) }
+            }
+          })
+        });
+        return { ok: res.ok, status: res.status };
+      } catch (e) {
+        return { ok: false, status: 0 };
+      }
+    }
+
+    async function loadFromFirestoreBackup(slug) {
+      try {
+        const url = `${FIRESTORE_BACKUP_BASE}/${encodeURIComponent(slug)}?key=${FIRESTORE_BACKUP_KEY}&t=${Date.now()}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const doc = await res.json();
+          const raw = doc && doc.fields && doc.fields.payloadJson && doc.fields.payloadJson.stringValue;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.name) return parsed;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // Simpan data toko langsung ke Google Firebase (RTDB + Firestore Backup agar pembeli selalu tersinkron)
     async function saveToFirebase(slug, storeData, notifyOnFail = false) {
       if (!slug || !storeData) return false;
+      let rtdbOk = false;
+      let rtdbStatus = 0;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/stores/${encodeURIComponent(slug)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(storeData)
         });
-        if (!res.ok && (isOwner || notifyOnFail)) {
-          if (res.status === 401 || res.status === 403) {
-            showToast('⚠️ Database Cloud Firebase terkunci (Rules Expired 30 hari)! Buka Firebase > Realtime Database > Rules agar produk terlihat oleh pembeli.');
+        rtdbOk = res.ok;
+        rtdbStatus = res.status;
+      } catch (err) {
+        console.warn('Firebase RTDB save warning:', err);
+      }
+
+      const fsRes = await saveToFirestoreBackup(slug, storeData);
+      const anyOk = rtdbOk || fsRes.ok;
+
+      if (!anyOk) {
+        const isPermDenied = (rtdbStatus === 401 || rtdbStatus === 403) && (fsRes.status === 401 || fsRes.status === 403 || fsRes.status === 0);
+        if (isPermDenied) setFirebaseLockBanner(true);
+        if (isOwner || notifyOnFail) {
+          if (isPermDenied) {
+            showToast('⚠️ Cloud Firebase terkunci (Rules Expired)! Lihat panduan merah di Panel Pemilik Toko.');
           } else {
-            showToast('⚠️ Gagal menyinkronkan ke server katalog pembeli (HTTP ' + res.status + ').');
+            showToast('⚠️ Gagal menyinkronkan ke server katalog pembeli.');
           }
         }
-        return res.ok;
-      } catch (err) {
-        console.warn('Firebase save warning:', err);
-        if (notifyOnFail) showToast('⚠️ Gagal terhubung ke server Cloud Firebase.');
-        return false;
+      } else {
+        setFirebaseLockBanner(false);
       }
+      return anyOk;
     }
 
     async function manualSyncCatalogToCloud() {
       if (!currentStore) return;
-      const slug = STANDALONE_PRIVATE_MODE ? STANDALONE_DEFAULT_SLUG : makeSlug(currentStore.name);
+      const nameSlug = makeSlug(currentStore.name);
       currentStore.updatedAt = Date.now();
-      const ok = await saveToFirebase(slug, currentStore, true);
-      if (ok) {
+      const ok1 = await saveToFirebase(nameSlug, currentStore, true);
+      if (STANDALONE_PRIVATE_MODE) {
+        await saveToFirebase('__main__', currentStore, false);
+        if (nameSlug !== STANDALONE_DEFAULT_SLUG) {
+          await saveToFirebase(STANDALONE_DEFAULT_SLUG, currentStore, false);
+        }
+      }
+      if (ok1) {
         const count = (currentStore.products || []).length;
-        showToast(`✅ Berhasil disinkronkan! Pembeli sekarang melihat ${count} produk terbaru di /${slug}`);
+        showToast(`✅ Berhasil disinkronkan! Pembeli sekarang melihat ${count} produk sama persis di /${nameSlug}`);
       }
     }
 
-    // Ambil data toko dari Google Firebase
+    // Ambil data toko terbaru dari Google Firebase (memilih versi terbaru antara RTDB & Firestore Backup)
     async function loadFromFirebase(slug) {
       if (!slug) return null;
+      let rtdbData = null;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/stores/${encodeURIComponent(slug)}.json?t=${Date.now()}`);
         if (res.ok) {
           const data = await res.json();
-          if (data && data.name) return data;
+          if (data && data.name) rtdbData = data;
         }
       } catch (err) {
         console.warn('Firebase load warning:', err);
       }
-      return null;
+
+      const fsData = await loadFromFirestoreBackup(slug);
+      if (rtdbData && fsData) {
+        return ((fsData.updatedAt || 0) > (rtdbData.updatedAt || 0)) ? fsData : rtdbData;
+      }
+      return rtdbData || fsData || null;
     }
 
     // Hapus data toko lama dari Google Firebase (Saat penjual ganti nama toko agar tetap 1 nomor = 1 toko)
@@ -1963,21 +2046,29 @@
       } catch (e) {}
     }
 
-    // Simpan ke LocalStorage perangkat & Google Firebase Realtime Database
+    // Simpan ke LocalStorage perangkat & Google Firebase (simpan di slug nama toko + __main__ agar link apa pun selalu sama!)
     function persistStoreData() {
       if (!currentStore) return;
       currentStore.updatedAt = Date.now();
-      const slug = STANDALONE_PRIVATE_MODE ? STANDALONE_DEFAULT_SLUG : makeSlug(currentStore.name);
       const nameSlug = makeSlug(currentStore.name);
       try {
         localStorage.setItem('tokokilat_active_store', JSON.stringify(currentStore));
-        localStorage.setItem('tokokilat_store_' + slug, JSON.stringify(currentStore));
-        if (nameSlug !== slug) localStorage.setItem('tokokilat_store_' + nameSlug, JSON.stringify(currentStore));
-        localStorage.setItem('tokokilat_owner_' + slug, 'true');
+        localStorage.setItem('tokokilat_store_' + nameSlug, JSON.stringify(currentStore));
+        localStorage.setItem('tokokilat_owner_' + nameSlug, 'true');
+        if (STANDALONE_PRIVATE_MODE) {
+          localStorage.setItem('tokokilat_primary_slug', nameSlug);
+          localStorage.setItem('tokokilat_store_' + STANDALONE_DEFAULT_SLUG, JSON.stringify(currentStore));
+          localStorage.setItem('tokokilat_owner_' + STANDALONE_DEFAULT_SLUG, 'true');
+        }
       } catch (e) {}
       cleanBrowserAddressBar();
-      saveToFirebase(slug, currentStore);
-      if (nameSlug !== slug) saveToFirebase(nameSlug, currentStore);
+      saveToFirebase(nameSlug, currentStore);
+      if (STANDALONE_PRIVATE_MODE) {
+        saveToFirebase('__main__', currentStore);
+        if (nameSlug !== STANDALONE_DEFAULT_SLUG) {
+          saveToFirebase(STANDALONE_DEFAULT_SLUG, currentStore);
+        }
+      }
     }
 
     // Validasi Password Toko: Min 8 Karakter, ada Huruf Besar, Huruf Kecil, dan Angka
@@ -5094,9 +5185,11 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
         }
       }
 
-      // MODE MANDIRI: Jika dibuka tanpa nama toko (misal langsung https://tokoku.andhyz.my.id/), otomatis arahkan ke toko-humaira
+      // MODE MANDIRI: Jika dibuka tanpa nama toko (misal langsung https://tokoku.andhyz.my.id/), otomatis arahkan ke toko utama aktif
       if (!tokoSlug && !encodedData && STANDALONE_PRIVATE_MODE) {
-        tokoSlug = STANDALONE_DEFAULT_SLUG;
+        let savedPrimary = null;
+        try { savedPrimary = localStorage.getItem('tokokilat_primary_slug'); } catch (e) {}
+        tokoSlug = savedPrimary || '__main__';
       }
 
       // 1. Jika dibuka dari link lama yang membawa parameter ?d=...
@@ -5129,36 +5222,59 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
         }
       }
 
-      // 2. Jika dibuka dengan link nama toko resmi: ?toko=namatoko atau #namatoko
+      // 2. Jika dibuka dengan link nama toko resmi: /namatoko, ?toko=namatoko, atau #namatoko
       if (!currentStore && tokoSlug) {
-        const cleanSlug = makeSlug(tokoSlug);
+        const cleanSlug = tokoSlug === '__main__' ? '__main__' : makeSlug(tokoSlug);
 
-        // A. Cek apakah perangkat ini adalah pemilik toko (pembuat toko)
-        const isOwnerDevice = localStorage.getItem('tokokilat_owner_' + cleanSlug) === 'true';
+        // A. Cek apakah perangkat ini adalah pemilik toko
+        const isOwnerDevice = localStorage.getItem('tokokilat_owner_' + cleanSlug) === 'true' ||
+          (STANDALONE_PRIVATE_MODE && (
+            localStorage.getItem('tokokilat_superadmin') === 'true' ||
+            localStorage.getItem('tokokilat_owner_' + STANDALONE_DEFAULT_SLUG) === 'true' ||
+            !!localStorage.getItem('tokokilat_active_store')
+          ));
 
-        // B. Tampilkan loading sebentar selagi menarik data dari Google Firebase
+        if (isOwnerDevice) {
+          isOwner = true;
+        }
+
+        // B. Tampilkan loading sebentar selagi menarik data dari Cloud
         document.getElementById('generatorView').classList.add('hidden');
         document.getElementById('loadingView').classList.remove('hidden');
 
-        // Tarik data toko terbaru dari Google Firebase Realtime Database
-        const firebaseStore = await loadFromFirebase(cleanSlug);
+        // Tarik data toko terbaru dari Cloud (cek slug yang diminta, lalu fallback ke __main__ bila di Mode Mandiri)
+        let firebaseStore = await loadFromFirebase(cleanSlug);
+        if (!firebaseStore && STANDALONE_PRIVATE_MODE && cleanSlug !== '__main__') {
+          const mainCloudStore = await loadFromFirebase('__main__');
+          if (mainCloudStore && mainCloudStore.name) {
+            firebaseStore = mainCloudStore;
+          }
+        }
+
         let localSavedStore = null;
         try {
-          const rawLocal = localStorage.getItem('tokokilat_store_' + cleanSlug) || (isOwnerDevice ? localStorage.getItem('tokokilat_active_store') : null);
+          const rawLocal = (cleanSlug !== '__main__' ? localStorage.getItem('tokokilat_store_' + cleanSlug) : null) ||
+            (isOwnerDevice ? localStorage.getItem('tokokilat_active_store') : null);
           if (rawLocal) localSavedStore = JSON.parse(rawLocal);
         } catch (e) {}
 
-        // Jika perangkat ini adalah pemilik toko dan data lokal memiliki produk lebih baru / belum tersinkron ke cloud, utamakan data lokal lalu sinkronkan!
+        // Jika perangkat ini adalah pemilik toko dan data lokal belum tersinkron ke cloud, utamakan data lokal lalu otomatis dorong ke Cloud!
         const localIsNewer = isOwnerDevice && localSavedStore && localSavedStore.products &&
           (!firebaseStore || (localSavedStore.updatedAt || 0) > (firebaseStore.updatedAt || 0) ||
            (firebaseStore.products?.length === 1 && firebaseStore.products[0]?.name === 'Produk Unggulan Toko Humaira' && localSavedStore.products.length > 0));
 
         if (localIsNewer) {
           currentStore = localSavedStore;
-          saveToFirebase(cleanSlug, currentStore);
+          currentStore.updatedAt = currentStore.updatedAt || Date.now();
+          const realSlug = makeSlug(currentStore.name);
+          await saveToFirebase(realSlug, currentStore, true);
+          if (STANDALONE_PRIVATE_MODE) {
+            await saveToFirebase('__main__', currentStore, false);
+          }
         } else if (firebaseStore && firebaseStore.name) {
           currentStore = firebaseStore;
-          try { localStorage.setItem('tokokilat_store_' + cleanSlug, JSON.stringify(currentStore)); } catch (e) {}
+          const realSlug = makeSlug(currentStore.name);
+          try { localStorage.setItem('tokokilat_store_' + realSlug, JSON.stringify(currentStore)); } catch (e) {}
         }
 
         // C. Fallback ke LocalStorage jika offline
@@ -5166,52 +5282,31 @@ Mohon konfirmasi pesanan dan prosesnya ya, terima kasih! 🙏`;
           currentStore = localSavedStore;
         }
 
-        // D. Fallback ke Toko Bawaan (jbgold & jbantam)
+        // D. Fallback ke Toko Bawaan
         if (!currentStore && builtInStores[cleanSlug]) {
           currentStore = builtInStores[cleanSlug];
           saveToFirebase(cleanSlug, currentStore);
+        } else if (!currentStore && STANDALONE_PRIVATE_MODE) {
+          currentStore = builtInStores[STANDALONE_DEFAULT_SLUG];
         }
 
         document.getElementById('loadingView').classList.add('hidden');
 
         if (currentStore) {
+          const resolvedSlug = makeSlug(currentStore.name);
           if (isResetParam && currentStore.resetMode === true) {
             isOwner = true;
-            try { localStorage.setItem('tokokilat_owner_' + cleanSlug, 'true'); } catch (e) {}
+            try { localStorage.setItem('tokokilat_owner_' + resolvedSlug, 'true'); } catch (e) {}
           } else {
             isOwner = isOwnerDevice;
           }
+          setFirebaseLockBanner(lastCloudPermissionDenied);
           // #29: Tambah counter pengunjung (views) jika yang membuka adalah pembeli
           if (!isOwner) {
             currentStore.views = (parseInt(currentStore.views, 10) || 0) + 1;
-            saveToFirebase(cleanSlug, currentStore);
+            saveToFirebase(resolvedSlug, currentStore);
           }
           cleanBrowserAddressBar();
-        } else {
-          // Jika toko belum ada di server, otomatis buatkan katalog display
-          const displayName = capitalizeWords(tokoSlug.replace(/-/g, ' '));
-          const { key, niche } = matchOrGenerateNiche(displayName);
-          currentStore = {
-            name: displayName,
-            phone: '6282299777924',
-            location: 'Indonesia',
-            pin: '1234',
-            exp: '20991231',
-            sig: generateLicenseSignature('6282299777924', '20991231'),
-            payments: ['QRIS', 'Transfer Bank', 'Tunai / COD'],
-            nicheKey: key,
-            nicheInfo: niche,
-            products: niche.defaultProducts.map((p, idx) => ({
-              id: 'prod_' + (idx + 1),
-              name: p.name,
-              price: p.price,
-              image: p.img || '',
-              desc: p.desc
-            }))
-          };
-          isOwner = false;
-          cleanBrowserAddressBar();
-          saveToFirebase(cleanSlug, currentStore);
         }
       }
 
