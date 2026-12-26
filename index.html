@@ -570,11 +570,18 @@
         </div>
 
         <!-- ADD PRODUCT BAR (VISIBLE ONLY FOR OWNER / SELLER) -->
-        <div id="adminAddProductBar" class="hidden px-5 md:px-7 py-3 bg-emerald-50/80 border-b border-emerald-200/80 flex flex-wrap justify-between items-center gap-3">
-          <span class="text-xs font-bold text-emerald-950 flex items-center gap-2">
-            <i data-lucide="store" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-            <span>Mode Kelola Katalog: Klik kartu barang atau tombol <b>Edit</b> untuk mengubah foto, harga &amp; stok</span>
-          </span>
+        <div id="adminAddProductBar" class="hidden px-5 md:px-7 py-3 bg-emerald-50/80 border-b border-emerald-200/80 flex flex-wrap justify-between items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-emerald-950 flex items-center gap-1.5 mr-1">
+              <i data-lucide="store" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>Kelola:</span>
+            </span>
+            <div id="ownerVisibilityFilterBar" class="inline-flex items-center gap-1 bg-white p-0.5 rounded-xl border border-emerald-200/90 text-[11px] font-bold">
+              <button type="button" onclick="setOwnerVisibilityFilter('all')" id="visFilterAll" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition-colors whitespace-nowrap">Semua (<span id="visCountAll">0</span>)</button>
+              <button type="button" onclick="setOwnerVisibilityFilter('visible')" id="visFilterVisible" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors whitespace-nowrap">Tampil (<span id="visCountVisible">0</span>)</button>
+              <button type="button" onclick="setOwnerVisibilityFilter('hidden')" id="visFilterHidden" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors whitespace-nowrap">Disembunyikan (<span id="visCountHidden">0</span>)</button>
+            </div>
+          </div>
           <div class="flex items-center gap-2 ml-auto">
             <button onclick="openProductModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm whitespace-nowrap transition-colors">
               <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang
@@ -638,19 +645,28 @@
           </div>
         </div>
 
-        <!-- LABEL SPESIAL PRODUK (TERLARIS / PRE-ORDER / PAKET HEMAT) -->
-        <div class="flex flex-wrap gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-amber-800 cursor-pointer">
-            <input type="checkbox" id="modalBestSeller" class="rounded text-amber-500">
-            <span>🔥 Terlaris (Pin Atas)</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-indigo-800 cursor-pointer">
-            <input type="checkbox" id="modalPreOrder" class="rounded text-indigo-600">
-            <span>⏳ Pre-Order (PO)</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-emerald-800 cursor-pointer">
-            <input type="checkbox" id="modalBundle" class="rounded text-emerald-600">
-            <span>🎁 Paket Hemat</span>
+        <!-- LABEL SPESIAL PRODUK (TERLARIS / PRE-ORDER / PAKET HEMAT / SEMBUNYIKAN) -->
+        <div class="space-y-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-amber-800 cursor-pointer">
+              <input type="checkbox" id="modalBestSeller" class="rounded text-amber-500">
+              <span>🔥 Terlaris (Pin Atas)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-indigo-800 cursor-pointer">
+              <input type="checkbox" id="modalPreOrder" class="rounded text-indigo-600">
+              <span>⏳ Pre-Order (PO)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-emerald-800 cursor-pointer">
+              <input type="checkbox" id="modalBundle" class="rounded text-emerald-600">
+              <span>🎁 Paket Hemat</span>
+            </label>
+          </div>
+          <label class="flex items-start gap-2 px-2.5 py-2 rounded-lg bg-white border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="modalIsHidden" class="mt-0.5 rounded text-slate-700">
+            <span class="text-xs leading-snug">
+              <b class="text-slate-800">🙈 Sembunyikan dari Pembeli</b>
+              <span class="block text-[10px] text-slate-500">Cocok untuk rencana jualan / draft. Stok tetap tersimpan sesuai jumlah, hanya tidak tampil di katalog pembeli.</span>
+            </span>
           </label>
         </div>
 
@@ -3271,7 +3287,7 @@
         return;
       }
 
-      const products = currentStore.products || [];
+      const products = (currentStore.products || []).filter(p => isOwner || !p.isHidden);
       const orderedCats = getStoreCategories(currentStore);
       let hasPromo = false;
       products.forEach(p => {
@@ -3410,8 +3426,11 @@
       const grid = document.getElementById('productsGrid');
       grid.innerHTML = '';
 
-      // #1: Urutkan otomatis Paket Hemat & Best Seller (Terlaris) di bagian atas
+      // #1: Urutkan otomatis Paket Hemat & Best Seller (Terlaris) di bagian atas, lalu barang disembunyikan di bawah (untuk owner)
       const sortedProducts = [...productsToRender].sort((a, b) => {
+        const hidA = a.isHidden ? 1 : 0;
+        const hidB = b.isHidden ? 1 : 0;
+        if (hidA !== hidB) return hidA - hidB;
         const scoreA = (a.isBundle ? 2 : 0) + (a.isBestSeller ? 1 : 0);
         const scoreB = (b.isBundle ? 2 : 0) + (b.isBestSeller ? 1 : 0);
         return scoreB - scoreA;
@@ -3461,8 +3480,11 @@
         }
 
         // Satu badge utama di kiri atas agar tidak menumpuk berantakan
+        const isProdHidden = !!p.isHidden;
         let primaryLeftBadgeHtml = '';
-        if (disc > 0) {
+        if (isProdHidden) {
+          primaryLeftBadgeHtml = `<span class="bg-slate-800 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm whitespace-nowrap">🙈 Disembunyikan</span>`;
+        } else if (disc > 0) {
           primaryLeftBadgeHtml = `<span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm whitespace-nowrap">Hemat ${disc}%</span>`;
         } else if (p.isBundle) {
           primaryLeftBadgeHtml = `<span class="bg-purple-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm whitespace-nowrap">🎁 Paket Hemat</span>`;
@@ -3504,13 +3526,15 @@
         const clickAction = isOwner ? `openProductModal('${p.id}')` : `openProductDetailModal('${p.id}')`;
 
         const card = document.createElement('div');
-        card.className = "bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-300/80 transition-all flex flex-col group relative";
+        card.className = isProdHidden
+          ? "bg-slate-50/80 rounded-2xl border border-dashed border-slate-300 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-400 transition-all flex flex-col group relative opacity-85"
+          : "bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-300/80 transition-all flex flex-col group relative";
         
         let imageSectionHtml = '';
         if (hasImage) {
           imageSectionHtml = `
             <div class="relative h-44 overflow-hidden bg-slate-100 cursor-pointer border-b border-slate-100" onclick="${clickAction}">
-              <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isOutOfStock ? 'opacity-60 grayscale' : ''}">
+              <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isOutOfStock || isProdHidden ? 'opacity-60 grayscale' : ''}">
               <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
                 <div>${primaryLeftBadgeHtml}</div>
                 <div>${rightStockBadgeHtml}</div>
@@ -3558,10 +3582,14 @@
 
         let actionButtonHtml = '';
         if (isOwner) {
-          // TAMPILAN KHUSUS PENJUAL: Tombol Edit & Hapus ringkas 1 baris (tidak terlipat 2 baris)
+          // TAMPILAN KHUSUS PENJUAL: Tombol Tampilkan/Sembunyikan, Edit & Hapus ringkas 1 baris
+          const toggleHideBtn = isProdHidden
+            ? `<button onclick="toggleProductHidden('${p.id}')" title="Tampilkan ke pembeli" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 rounded-xl transition-all shrink-0 shadow-sm"><i data-lucide="eye" class="w-4 h-4"></i></button>`
+            : `<button onclick="toggleProductHidden('${p.id}')" title="Sembunyikan dari pembeli" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 rounded-xl transition-all shrink-0"><i data-lucide="eye-off" class="w-4 h-4"></i></button>`;
           actionButtonHtml = `
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="openProductModal('${p.id}')" class="px-3 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-sm flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95">
+            <div class="flex items-center gap-1 shrink-0">
+              ${toggleHideBtn}
+              <button onclick="openProductModal('${p.id}')" class="px-2.5 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold rounded-xl shadow-sm flex items-center gap-1 whitespace-nowrap transition-all active:scale-95">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
               </button>
               <button onclick="deleteProduct('${p.id}')" title="Hapus Barang" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 rounded-xl transition-all shrink-0">
@@ -3618,10 +3646,57 @@
       lucide.createIcons();
     }
 
+    let ownerVisibilityFilter = 'all'; // 'all' | 'visible' | 'hidden'
+
+    function setOwnerVisibilityFilter(mode) {
+      ownerVisibilityFilter = mode;
+      const map = { all: 'visFilterAll', visible: 'visFilterVisible', hidden: 'visFilterHidden' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = (k === mode)
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition-colors whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors whitespace-nowrap';
+      });
+      filterProducts();
+    }
+
+    function updateOwnerVisibilityCounts() {
+      const allProds = currentStore?.products || [];
+      const hiddenCount = allProds.filter(p => !!p.isHidden).length;
+      const visibleCount = allProds.length - hiddenCount;
+      const elAll = document.getElementById('visCountAll');
+      const elVis = document.getElementById('visCountVisible');
+      const elHid = document.getElementById('visCountHidden');
+      if (elAll) elAll.innerText = allProds.length;
+      if (elVis) elVis.innerText = visibleCount;
+      if (elHid) elHid.innerText = hiddenCount;
+    }
+
+    function toggleProductHidden(productId) {
+      if (!currentStore) return;
+      const p = (currentStore.products || []).find(item => String(item.id) === String(productId));
+      if (!p) return;
+      p.isHidden = !p.isHidden;
+      persistStoreData();
+      renderCategoryFilterPills();
+      filterProducts();
+      showToast(p.isHidden
+        ? `🙈 "${p.name}" disembunyikan dari pembeli (stok tetap tersimpan).`
+        : `👁️ "${p.name}" ditampilkan kembali ke pembeli.`);
+    }
+
     function filterProducts() {
       if (!currentStore) return;
+      updateOwnerVisibilityCounts();
       const q = (document.getElementById('searchProductInput')?.value || '').toLowerCase();
       const filtered = (currentStore.products || []).filter(p => {
+        // Pembeli tidak pernah melihat produk yang disembunyikan penjual
+        if (!isOwner && p.isHidden) return false;
+        if (isOwner) {
+          if (ownerVisibilityFilter === 'visible' && p.isHidden) return false;
+          if (ownerVisibilityFilter === 'hidden' && !p.isHidden) return false;
+        }
         const matchSearch = p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
         if (!matchSearch) return false;
         if (activeCategoryFilter === 'ALL') return true;
@@ -3736,6 +3811,7 @@
           if (document.getElementById('modalBestSeller')) document.getElementById('modalBestSeller').checked = !!p.isBestSeller;
           if (document.getElementById('modalPreOrder')) document.getElementById('modalPreOrder').checked = !!p.isPreOrder;
           if (document.getElementById('modalBundle')) document.getElementById('modalBundle').checked = !!p.isBundle;
+          if (document.getElementById('modalIsHidden')) document.getElementById('modalIsHidden').checked = !!p.isHidden;
           if (document.getElementById('modalWholesaleMin')) document.getElementById('modalWholesaleMin').value = p.wholesaleMin || '';
           if (document.getElementById('modalWholesalePrice')) document.getElementById('modalWholesalePrice').value = p.wholesalePrice ? Number(p.wholesalePrice).toLocaleString('id-ID') : '';
           if (document.getElementById('modalProductWeight')) document.getElementById('modalProductWeight').value = p.weight || '';
@@ -3763,6 +3839,7 @@
         if (document.getElementById('modalBestSeller')) document.getElementById('modalBestSeller').checked = false;
         if (document.getElementById('modalPreOrder')) document.getElementById('modalPreOrder').checked = false;
         if (document.getElementById('modalBundle')) document.getElementById('modalBundle').checked = false;
+        if (document.getElementById('modalIsHidden')) document.getElementById('modalIsHidden').checked = false;
         if (document.getElementById('modalWholesaleMin')) document.getElementById('modalWholesaleMin').value = '';
         if (document.getElementById('modalWholesalePrice')) document.getElementById('modalWholesalePrice').value = '';
         if (document.getElementById('modalProductWeight')) document.getElementById('modalProductWeight').value = '';
@@ -3880,6 +3957,7 @@
       const isBestSeller = !!document.getElementById('modalBestSeller')?.checked;
       const isPreOrder = !!document.getElementById('modalPreOrder')?.checked;
       const isBundle = !!document.getElementById('modalBundle')?.checked;
+      const isHidden = !!document.getElementById('modalIsHidden')?.checked;
       const wholesaleMin = parseInt(document.getElementById('modalWholesaleMin')?.value, 10) || 0;
       const rawWholesalePrice = String(document.getElementById('modalWholesalePrice')?.value || '').replace(/\D/g, '');
       const wholesalePrice = parseInt(rawWholesalePrice, 10) || 0;
@@ -3905,6 +3983,7 @@
           p.isBestSeller = isBestSeller;
           p.isPreOrder = isPreOrder;
           p.isBundle = isBundle;
+          p.isHidden = isHidden;
           p.wholesaleMin = wholesaleMin;
           p.wholesalePrice = wholesalePrice;
           p.weight = weight;
@@ -3923,6 +4002,7 @@
           isBestSeller: isBestSeller,
           isPreOrder: isPreOrder,
           isBundle: isBundle,
+          isHidden: isHidden,
           wholesaleMin: wholesaleMin,
           wholesalePrice: wholesalePrice,
           weight: weight,
@@ -6778,7 +6858,7 @@ Cobain bikin katalog tokomu di sini:
           const numQty = parseInt(qty, 10) || 0;
           if (numQty <= 0) return;
           const prod = currentStore.products.find(p => String(p.id) === String(prodId));
-          if (!prod) return;
+          if (!prod || prod.isHidden) return;
           const hasStockLimit = prod.stock !== undefined && prod.stock !== null && String(prod.stock).trim() !== '';
           const maxStock = hasStockLimit ? parseInt(prod.stock, 10) : null;
           if (hasStockLimit && maxStock <= 0) return;
@@ -6798,7 +6878,7 @@ Cobain bikin katalog tokomu di sini:
         delete cart[id];
         saveCartToStorage();
         persistStoreData();
-        renderProductGrid(currentStore.products);
+        filterProducts();
         updateCartDisplay();
       }
     }
@@ -6806,6 +6886,10 @@ Cobain bikin katalog tokomu di sini:
     function addToCart(productId) {
       const prod = currentStore?.products?.find(p => String(p.id) === String(productId));
       if (!prod) return;
+      if (!isOwner && prod.isHidden) {
+        alert('Produk ini sedang tidak ditampilkan oleh toko.');
+        return;
+      }
       const hasStockLimit = prod.stock !== undefined && prod.stock !== null && String(prod.stock).trim() !== '';
       const maxStock = hasStockLimit ? parseInt(prod.stock, 10) : null;
       const currentQty = cart[productId] || 0;
@@ -6824,7 +6908,7 @@ Cobain bikin katalog tokomu di sini:
       cart[productId] = currentQty + 1;
       saveCartToStorage();
       updateCartDisplay();
-      renderProductGrid(currentStore.products);
+      filterProducts();
       if (!document.getElementById('cartModal').classList.contains('hidden')) {
         renderCartModalItems();
       }
@@ -6838,7 +6922,7 @@ Cobain bikin katalog tokomu di sini:
       }
       saveCartToStorage();
       updateCartDisplay();
-      renderProductGrid(currentStore.products);
+      filterProducts();
       if (Object.keys(cart).length === 0) {
         closeCartModal();
       } else {
